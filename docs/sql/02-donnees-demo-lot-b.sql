@@ -1,24 +1,25 @@
 INSERT INTO batiment (nom, description) VALUES
- ('Bloc A', 'Salles de cours'),
- ('Bloc B', 'Laboratoires informatique'),
- ('Amphithéâtre', 'Amphis principaux')
-ON CONFLICT DO NOTHING;
+ ('Bâtiment A', 'Salles de cours : rez-de-chaussée et 3 étages'),
+ ('Bâtiment B', 'Salles de cours : rez-de-chaussée et 3 étages');
 
-INSERT INTO salle (numero, etage, batiment_id) VALUES
- ('A101', 1, (SELECT id FROM batiment WHERE nom='Bloc A')),
- ('A102', 1, (SELECT id FROM batiment WHERE nom='Bloc A')),
- ('A201', 2, (SELECT id FROM batiment WHERE nom='Bloc A')),
- ('B01',  0, (SELECT id FROM batiment WHERE nom='Bloc B')),
- ('B02',  0, (SELECT id FROM batiment WHERE nom='Bloc B')),
- ('AMPHI1', 0, (SELECT id FROM batiment WHERE nom='Amphithéâtre'))
-ON CONFLICT DO NOTHING;
+-- 3) Salles : lettre du bâtiment + niveau (0, 1, 2) + numéro (1 à 6)  =>  A01, A02, ..., A26
+INSERT INTO salle (numero, etage, batiment_id)
+SELECT right(b.nom, 1) || e || n, e, b.id
+FROM batiment b
+CROSS JOIN generate_series(0, 3) AS e
+CROSS JOIN generate_series(1, 6) AS n;
 
-INSERT INTO equipement (libelle, type, numero_serie, statut, date_installation, salle_id) VALUES
- ('Projecteur Epson A101', 'PROJECTEUR',    'EPS-0001', 'EN_SERVICE', '2022-09-01', (SELECT id FROM salle WHERE numero='A101')),
- ('Climatiseur A101',      'CLIMATISATION', 'CLM-0001', 'EN_SERVICE', '2021-06-15', (SELECT id FROM salle WHERE numero='A101')),
- ('Projecteur Epson A102', 'PROJECTEUR',    'EPS-0002', 'EN_SERVICE', '2022-09-01', (SELECT id FROM salle WHERE numero='A102')),
- ('Climatiseur A201',      'CLIMATISATION', 'CLM-0002', 'EN_SERVICE', '2020-05-20', (SELECT id FROM salle WHERE numero='A201')),
- ('PC Enseignant B01',     'PC',            'PC-0001',  'EN_SERVICE', '2023-02-10', (SELECT id FROM salle WHERE numero='B01')),
- ('PC Poste 1 B02',        'PC',            'PC-0002',  'EN_SERVICE', '2023-02-10', (SELECT id FROM salle WHERE numero='B02')),
- ('Vidéoprojecteur Amphi 1','PROJECTEUR',   'EPS-0003', 'EN_SERVICE', '2019-10-01', (SELECT id FROM salle WHERE numero='AMPHI1'))
-ON CONFLICT DO NOTHING;
+-- 4) Équipements : un projecteur, un climatiseur et un PC enseignant par salle
+INSERT INTO equipement (libelle, type, numero_serie, statut, date_installation, salle_id)
+SELECT t.lib || ' ' || s.numero, t.typ, t.pref || '-' || s.numero, 'EN_SERVICE', DATE '2023-09-01', s.id
+FROM salle s
+CROSS JOIN (VALUES
+   ('Projecteur',    'PROJECTEUR',    'PRJ'),
+   ('Climatiseur',   'CLIMATISATION', 'CLM'),
+   ('PC enseignant', 'PC',            'PC')
+) AS t(lib, typ, pref);
+
+-- Vérification : attendu 2 bâtiments, 36 salles, 108 équipements
+SELECT (SELECT count(*) FROM batiment)   AS batiments,
+       (SELECT count(*) FROM salle)      AS salles,
+       (SELECT count(*) FROM equipement) AS equipements;
