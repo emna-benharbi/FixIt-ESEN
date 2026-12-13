@@ -189,6 +189,8 @@ VALUES
 (3, NOW() - INTERVAL '9 days', NOW() - INTERVAL '8 days',
  'Reparation de l imprimante effectuee avec succes.',
  4, 2);
+-- 8. Comentaires
+-- =====================================================
 
 INSERT INTO commentaire
 (id, contenu, datecreation, ticket_id, auteur_id)
