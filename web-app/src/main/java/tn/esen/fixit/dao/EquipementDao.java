@@ -51,7 +51,26 @@ public class EquipementDao {
             return null;
         });
     }
+    /**Nombre d'équipements d'une salle**/
+    public long countBySalle(Long salleId) {
+        try (EntityManager em = JpaUtil.em()) {
+            return em.createQuery(
+                            "SELECT COUNT(e) FROM Equipement e WHERE e.salle.id = :sid", Long.class)
+                    .setParameter("sid", salleId)
+                    .getSingleResult();
+        }
+    }
 
+    /**Ce numéro de série est-il déjà utilisé**/
+    public boolean existsByNumeroSerie(String numeroSerie) {
+        try (EntityManager em = JpaUtil.em()) {
+            Long n = em.createQuery(
+                            "SELECT COUNT(e) FROM Equipement e WHERE e.numeroSerie = :ns", Long.class)
+                    .setParameter("ns", numeroSerie)
+                    .getSingleResult();
+            return n > 0;
+        }
+    }
     public void delete(Long id) {
         JpaUtil.tx(em -> {
             Equipement e = em.find(Equipement.class, id);

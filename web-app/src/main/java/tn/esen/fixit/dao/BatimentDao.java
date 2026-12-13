@@ -19,7 +19,23 @@ public class BatimentDao {
             return b;
         });
     }
+    /**Rechercher un bâtiment par son identifiant (retourne null si introuvable)**/
+    public Batiment find(Long id) {
+        try (EntityManager em = JpaUtil.em()) {
+            return em.find(Batiment.class, id);
+        }
+    }
+    /**Un bâtiment portant ce nom existe-t-il déjà (sans tenir compte des majuscules)**/
 
+    public boolean existsByNom(String nom) {
+        try (EntityManager em = JpaUtil.em()) {
+            Long n = em.createQuery(
+                            "SELECT COUNT(b) FROM Batiment b WHERE LOWER(b.nom) = LOWER(:nom)", Long.class)
+                    .setParameter("nom", nom)
+                    .getSingleResult();
+            return n > 0;
+        }
+    }
     public void delete(Long id) {
         JpaUtil.tx(em -> {
             Batiment b = em.find(Batiment.class, id);

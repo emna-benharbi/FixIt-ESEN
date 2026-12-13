@@ -34,7 +34,37 @@ public class SalleDao {
             return s;
         });
     }
+    /**Une salle de ce numéro existe-t-elle déjà dans ce bâtiment**/
+    public boolean existsByNumero(Long batimentId, String numero) {
+        try (EntityManager em = JpaUtil.em()) {
+            Long n = em.createQuery(
+                            "SELECT COUNT(s) FROM Salle s WHERE s.batiment.id = :bid AND UPPER(s.numero) = UPPER(:num)", Long.class)
+                    .setParameter("bid", batimentId)
+                    .setParameter("num", numero)
+                    .getSingleResult();
+            return n > 0;
+        }
+    }
 
+    /**Nombre de salles d'un bâtiment**/
+    public long countByBatiment(Long batimentId) {
+        try (EntityManager em = JpaUtil.em()) {
+            return em.createQuery(
+                            "SELECT COUNT(s) FROM Salle s WHERE s.batiment.id = :bid", Long.class)
+                    .setParameter("bid", batimentId)
+                    .getSingleResult();
+        }
+    }
+    /** Rechercher une salle par son identifiant, avec son bâtiment (retourne null si introuvable)**/
+    public Salle find(Long id) {
+        try (EntityManager em = JpaUtil.em()) {
+            List<Salle> resultat = em.createQuery(
+                            "SELECT s FROM Salle s JOIN FETCH s.batiment WHERE s.id = :id", Salle.class)
+                    .setParameter("id", id)
+                    .getResultList();
+            return resultat.isEmpty() ? null : resultat.get(0);
+        }
+    }
     public void delete(Long id) {
         JpaUtil.tx(em -> {
             Salle s = em.find(Salle.class, id);

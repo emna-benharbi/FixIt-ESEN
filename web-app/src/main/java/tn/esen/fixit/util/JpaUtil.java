@@ -8,14 +8,14 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.function.Function;
 
-/** Fabrique unique d'EntityManager (exigence de l'énoncé : une seule fabrique). */
+/**Fabrique unique d'EntityManager (exigence de l'énoncé : une seule fabrique)**/
 public final class JpaUtil {
     private static final EntityManagerFactory EMF = creer();
 
     private JpaUtil() {}
 
     private static EntityManagerFactory creer() {
-        // Identifiants lus dans db.properties (fichier local, non versionné)
+        /**Identifiants lus dans db.properties (fichier local, non versionné)**/
         Map<String, Object> config = new HashMap<>();
         try (InputStream in = JpaUtil.class.getResourceAsStream("/db.properties")) {
             if (in == null) {
@@ -31,10 +31,10 @@ public final class JpaUtil {
         return Persistence.createEntityManagerFactory("fixitPU", config);
     }
 
-    /** Un EntityManager par opération. */
+    /**Un EntityManager par opération**/
     public static EntityManager em() { return EMF.createEntityManager(); }
 
-    /** Exécute un traitement dans une transaction (commit, ou rollback en cas d'erreur). */
+    /**Exécute un traitement dans une transaction (commit, ou rollback en cas d'erreur)**/
     public static <T> T tx(Function<EntityManager, T> work) {
         EntityManager em = em();
         EntityTransaction t = em.getTransaction();
