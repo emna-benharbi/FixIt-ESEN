@@ -16,7 +16,10 @@ public class Batiment {
     @Column(length = 255)
     private String description;
 
-    @OneToMany(mappedBy = "batiment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "batiment",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
     private List<Salle> salles = new ArrayList<>();
 
     public Batiment() {}

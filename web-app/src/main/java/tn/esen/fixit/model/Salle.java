@@ -19,7 +19,10 @@ public class Salle {
     @JoinColumn(name = "batiment_id", nullable = false)
     private Batiment batiment;
 
-    @OneToMany(mappedBy = "salle", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "salle",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
+    )
     private List<Equipement> equipements = new ArrayList<>();
 
     public Salle() {}

@@ -17,7 +17,7 @@ CREATE TABLE salle (
     id          BIGSERIAL PRIMARY KEY,
     numero      VARCHAR(50) NOT NULL,
     etage       INT NOT NULL DEFAULT 0,
-    batiment_id BIGINT NOT NULL REFERENCES batiment(id) ON DELETE CASCADE,
+    batiment_id BIGINT NOT NULL REFERENCES batiment(id) ON DELETE RESTRICT,
     UNIQUE (batiment_id, numero)
 );
 
@@ -29,7 +29,7 @@ CREATE TABLE equipement (
     statut            VARCHAR(20)  NOT NULL DEFAULT 'EN_SERVICE'
                       CHECK (statut IN ('EN_SERVICE','EN_PANNE','A_REMPLACER')),
     date_installation DATE,
-    salle_id          BIGINT NOT NULL REFERENCES salle(id) ON DELETE CASCADE
+    salle_id          BIGINT NOT NULL REFERENCES salle(id) ON DELETE RESTRICT
 );
 
 CREATE TABLE ticket (
