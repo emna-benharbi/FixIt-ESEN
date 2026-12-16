@@ -1,0 +1,70 @@
+
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+
+<link rel="stylesheet"
+      href="${pageContext.request.contextPath}/assets/css/fixit-admin.css">
+
+<!-- Barre supérieure -->
+<div class="topbar">
+    <div class="topbar-brand">FIXIT ESEN</div>
+
+    <a href="#" class="topbar-notifications">
+        Notifications
+    </a>
+</div>
+
+<!-- En-tête principal -->
+<header class="main-header">
+
+    <div class="brand-section">
+        <img
+            src="${pageContext.request.contextPath}/assets/image/logo-esen.png"
+            alt="Logo ESEN"
+            class="brand-logo">
+
+        <div class="brand-info">
+            <h1>FixIt ESEN</h1>
+            <p>Gestion des incidents du campus</p>
+        </div>
+    </div>
+
+    <div class="user-profile">
+        <span>Administrateur</span>
+    </div>
+
+</header>
+
+<!-- Menu de navigation -->
+<nav class="main-nav">
+
+    <a href="${pageContext.request.contextPath}/admin/dashboard"
+       class="nav-link">
+        <span>Dashboard</span>
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/batiments"
+       class="nav-link">
+        <span>Bâtiments</span>
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/salles"
+       class="nav-link">
+        <span>Salles</span>
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/equipements"
+       class="nav-link">
+        <span>Équipements</span>
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/interventions"
+       class="nav-link">
+        <span>Interventions</span>
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/utilisateurs"
+       class="nav-link">
+        <span>Utilisateurs</span>
+    </a>
+
+</nav>

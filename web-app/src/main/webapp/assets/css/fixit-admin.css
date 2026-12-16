@@ -1,0 +1,462 @@
+
+/* =====================================
+   FIXIT ESEN - STYLE ADMINISTRATION
+   ===================================== */
+
+/* 1. Variables et couleurs */
+:root {
+    --primary: #0B2D4F;
+    --primary-light: #163D5D;
+    --accent: #F5C400;
+    --background: #F3F5F8;
+    --white: #FFFFFF;
+    --text: #263445;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --success: #198754;
+    --danger: #DC3545;
+    --shadow: 0 2px 8px rgba(11, 45, 79, 0.08);
+}
+
+/* 2. Réinitialisation générale */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 3. Barre supérieure */
+.topbar {
+    background-color: var(--primary);
+    color: var(--white);
+    min-height: 42px;
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar-brand {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.topbar-notifications {
+    color: var(--white);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 4. En-tête principal */
+.main-header {
+    background-color: var(--white);
+    padding: 15px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand-logo {
+    width: 65px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.brand-info h1 {
+    color: var(--primary);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.brand-info p {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* 5. Navigation horizontale */
+.main-nav {
+    background-color: var(--primary);
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-link {
+    color: var(--white);
+    text-decoration: none;
+    flex: 1;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.nav-link:hover {
+    background-color: var(--primary-light);
+}
+
+.nav-link.active {
+    background-color: var(--accent);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* 6. Contenu principal */
+.page-content {
+    padding: 25px;
+    min-height: calc(100vh - 180px);
+}
+
+.page-title {
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.breadcrumb {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+/* 7. Cartes */
+.content-card {
+    background-color: var(--white);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    color: var(--primary);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* 8. Boutons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-light);
+}
+
+.btn-accent {
+    background-color: var(--accent);
+    color: var(--primary);
+}
+
+.btn-accent:hover {
+    background-color: #E4B600;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: var(--white);
+}
+
+.btn-success {
+    background-color: var(--success);
+    color: var(--white);
+}
+
+/* 9. Tableaux */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--white);
+}
+
+.data-table thead {
+    background-color: #F1F5F9;
+}
+
+.data-table th {
+    color: var(--primary);
+    font-weight: 700;
+    text-align: left;
+    padding: 13px 15px;
+    font-size: 13px;
+}
+
+.data-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.data-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* 10. Formulaires */
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-label {
+    display: block;
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background-color: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(11, 45, 79, 0.1);
+}
+
+/* 11. Messages */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.alert-success {
+    background-color: #D1E7DD;
+    color: #0F5132;
+}
+
+.alert-error {
+    background-color: #F8D7DA;
+    color: #842029;
+}
+
+/* 12. Adaptation aux petits écrans */
+@media (max-width: 768px) {
+    .main-header {
+        flex-wrap: wrap;
+    }
+
+    .main-nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .page-content {
+        padding: 15px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+
+    .card-header {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-nav {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .brand-logo {
+        width: 50px;
+    }
+}
+
+
+/* ===== PAGE AJOUTER BATIMENT ===== */
+
+.add-building-card {
+    max-width: 850px;
+    margin: 45px auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(11, 45, 79, 0.10);
+    overflow: hidden;
+}
+
+.add-building-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 25px 30px;
+    border-bottom: 3px solid #1769e0;
+}
+
+.building-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #e5efff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+}
+
+.add-building-header h2 {
+    color: #0B2D4F;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.add-building-header p {
+    color: #64748b;
+    margin: 0;
+}
+
+.add-building-body {
+    padding: 30px;
+}
+
+.add-building-body .form-group {
+    margin-bottom: 25px;
+}
+
+.add-building-body label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #172b4d;
+}
+
+.add-building-body label span {
+    color: #dc3545;
+}
+
+.add-building-body .form-control {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.add-building-body .form-control:focus {
+    outline: none;
+    border-color: #1769e0;
+    box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.12);
+}
+
+.add-building-body textarea {
+    resize: vertical;
+}
+
+.add-building-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 25px;
+}
+
+.add-building-actions .btn {
+    padding: 13px 22px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #eef2f8;
+    color: #0B2D4F;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+
+@media (max-width: 600px) {
+    .add-building-card {
+        margin: 20px 0;
+    }
+
+    .add-building-header {
+        padding: 20px;
+    }
+
+    .add-building-body {
+        padding: 20px;
+    }
+
+    .add-building-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .add-building-actions .btn {
+        text-align: center;
+    }
+}

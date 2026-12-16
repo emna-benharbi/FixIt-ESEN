@@ -36,6 +36,19 @@ public class BatimentDao {
             return n > 0;
         }
     }
+
+    public void update(Long id, String nom, String description) {
+        JpaUtil.tx(em -> {
+            Batiment b = em.find(Batiment.class, id);
+
+            if (b != null) {
+                b.setNom(nom);
+                b.setDescription(description);
+            }
+
+            return null;
+        });
+    }
     public void delete(Long id) {
         JpaUtil.tx(em -> {
             Batiment b = em.find(Batiment.class, id);
@@ -49,4 +62,16 @@ public class BatimentDao {
             return em.createQuery("SELECT COUNT(b) FROM Batiment b", Long.class).getSingleResult();
         }
     }
+
+    public List<Object[]> countSallesByBatiment() {
+        try (EntityManager em = JpaUtil.em()) {
+            return em.createQuery(
+                    "SELECT b.id, COUNT(s) " +
+                            "FROM Batiment b LEFT JOIN b.salles s " +
+                            "GROUP BY b.id",
+                    Object[].class
+            ).getResultList();
+        }
+    }
+
 }
