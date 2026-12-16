@@ -22,14 +22,9 @@
 
     <div class="page-title">
         <div>
-            <h1>Gestion des salles</h1>
-            <p>Consulter et gérer les salles de l'ESEN.</p>
+            <h2>Gestion des salles</h2>
+            <h5>Consulter et gérer les salles de l'ESEN.</h5>
         </div>
-
-        <a href="<c:url value='/admin/salles/ajouter'/>"
-           class="btn btn-primary">
-            + Ajouter une salle
-        </a>
     </div>
 
     <div class="breadcrumb">
@@ -81,6 +76,10 @@
 
         <div class="card-header">
             <h2>Liste des salles</h2>
+            <a href="<c:url value='/admin/salles/ajouter'/>"
+                       class="btn btn-accent">
+                        + Ajouter une salle
+            </a>
         </div>
 
         <div class="card-body">
@@ -178,7 +177,7 @@
 
                                             <input type="hidden"
                                                    name="csrfToken"
-                                                   value="<c:out value='${csrfToken}'/>">
+                                                   value="<c:out value='${csrfTokenSupprimerSalle}'/>">
 
                                             <button type="submit"
                                                     class="btn btn-danger">

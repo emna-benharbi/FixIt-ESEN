@@ -19,8 +19,11 @@ public class SupprimerSalleServlet extends HttpServlet {
 
     private SalleService salleService;
 
+    private static final String CSRF_SESSION_KEY =
+            "csrfTokenSupprimerSalle";
+
     @Override
-    public void init() {
+    public void init() throws ServletException {
         salleService = new SalleService();
     }
 
@@ -28,6 +31,8 @@ public class SupprimerSalleServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
 
         // Récupérer la session existante
         HttpSession session = request.getSession(false);
@@ -40,9 +45,9 @@ public class SupprimerSalleServlet extends HttpServlet {
             return;
         }
 
-        // Vérifier le token CSRF
+        // Vérification du token CSRF
         String tokenSession =
-                (String) session.getAttribute("csrfTokenSalles");
+                (String) session.getAttribute(CSRF_SESSION_KEY);
 
         String tokenFormulaire =
                 request.getParameter("csrfToken");
@@ -60,10 +65,10 @@ public class SupprimerSalleServlet extends HttpServlet {
         }
 
         // Consommer le token
-        session.removeAttribute("csrfTokenSalles");
+        session.removeAttribute(CSRF_SESSION_KEY);
 
         try {
-            // Récupérer et vérifier l'identifiant
+            // Récupérer l'identifiant
             String idParam = request.getParameter("id");
 
             if (idParam == null || idParam.isBlank()) {
@@ -74,7 +79,13 @@ public class SupprimerSalleServlet extends HttpServlet {
 
             Long id = Long.parseLong(idParam);
 
-            // Supprimer la salle
+            if (id <= 0) {
+                throw new IllegalArgumentException(
+                        "Identifiant de salle invalide."
+                );
+            }
+
+            // Suppression via le Service
             salleService.delete(id);
 
             session.setAttribute(
@@ -106,7 +117,7 @@ public class SupprimerSalleServlet extends HttpServlet {
             );
         }
 
-        // Retourner à la gestion des salles
+        // PRG : redirection après le POST
         response.sendRedirect(
                 request.getContextPath() + "/admin/salles"
         );

@@ -7,9 +7,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import tn.esen.fixit.dao.BatimentDao;
 import tn.esen.fixit.model.Batiment;
 import tn.esen.fixit.model.Salle;
+import tn.esen.fixit.service.BatimentService;
 import tn.esen.fixit.service.SalleService;
 
 import java.io.IOException;
@@ -22,101 +22,121 @@ import java.util.UUID;
 public class ModifierSalleServlet extends HttpServlet {
 
     private SalleService salleService;
-    private BatimentDao batimentDao;
+    private BatimentService batimentService;
+
+    private static final String CSRF_SESSION_KEY =
+            "csrfTokenModifierSalle";
 
     @Override
-    public void init() {
+    public void init() throws ServletException {
         salleService = new SalleService();
-        batimentDao = new BatimentDao();
+        batimentService = new BatimentService();
     }
+
+    // =========================
+    // GET : Afficher le formulaire
+    // =========================
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
             throws ServletException, IOException {
 
         try {
             String idParam = request.getParameter("id");
 
             if (idParam == null || idParam.isBlank()) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                        "Identifiant de salle manquant.");
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant de salle manquant."
+                );
                 return;
             }
 
             Long id = Long.parseLong(idParam);
 
             Salle salle = salleService.find(id);
-            List<Batiment> batiments = batimentDao.findAll();
 
             request.setAttribute("salle", salle);
-            request.setAttribute("batiments", batiments);
 
             afficherFormulaire(request, response);
 
         } catch (NumberFormatException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "Identifiant de salle invalide.");
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Identifiant de salle invalide."
+            );
 
         } catch (IllegalArgumentException e) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND,
-                    e.getMessage());
+
+            response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Salle introuvable."
+            );
 
         } catch (RuntimeException e) {
-            log("Erreur lors de l'affichage du formulaire de modification.", e);
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Une erreur interne est survenue.");
+
+            log("Erreur lors de l'affichage du formulaire.", e);
+
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Une erreur interne est survenue."
+                );
+            }
         }
     }
+
+    // =========================
+    // Afficher le formulaire
+    // =========================
     private void afficherFormulaire(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws ServletException, IOException {
 
-        try {
-            // Récupérer la liste des bâtiments
-            List<Batiment> batiments = batimentDao.findAll();
-            request.setAttribute("batiments", batiments);
+        List<Batiment> batiments = batimentService.findAll();
 
-            // Générer un token CSRF
-            HttpSession session = request.getSession();
+        request.setAttribute("batiments", batiments);
 
-            String csrfToken = UUID.randomUUID().toString();
+        HttpSession session = request.getSession();
 
-            session.setAttribute("csrfTokenSalles", csrfToken);
-            request.setAttribute("csrfToken", csrfToken);
+        String csrfToken = UUID.randomUUID().toString();
 
-            // Afficher la page JSP
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/modifier-salle.jsp"
-            ).forward(request, response);
+        session.setAttribute(CSRF_SESSION_KEY, csrfToken);
+        request.setAttribute("csrfToken", csrfToken);
 
-        } catch (RuntimeException e) {
-            log("Erreur lors de l'affichage du formulaire de modification.", e);
-
-            if (!response.isCommitted()) {
-                response.sendError(
-                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                        "Impossible d'afficher le formulaire."
-                );
-            }
-        }
+        request.getRequestDispatcher(
+                "/WEB-INF/views/admin/modifier-salle.jsp"
+        ).forward(request, response);
     }
+
+    // =========================
+    // POST : Modifier une salle
+    // =========================
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
             throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
 
         HttpSession session = request.getSession(false);
 
-        // Vérifier la session
         if (session == null) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Session expirée."
+            );
             return;
         }
 
-        // Vérifier le token CSRF
-        String tokenSession = (String) session.getAttribute("csrfTokenSalles");
-        String tokenFormulaire = request.getParameter("csrfToken");
+        // Vérification CSRF
+        String tokenSession =
+                (String) session.getAttribute(CSRF_SESSION_KEY);
+
+        String tokenFormulaire =
+                request.getParameter("csrfToken");
 
         if (tokenSession == null || tokenFormulaire == null ||
                 !MessageDigest.isEqual(
@@ -130,62 +150,205 @@ public class ModifierSalleServlet extends HttpServlet {
             return;
         }
 
-        session.removeAttribute("csrfTokenSalles");
+        // Token à usage unique
+        session.removeAttribute(CSRF_SESSION_KEY);
 
         try {
-            Long id = Long.parseLong(request.getParameter("id"));
-            Long batimentId = Long.parseLong(request.getParameter("batimentId"));
+            String idParam = request.getParameter("id");
+            String batimentIdParam = request.getParameter("batimentId");
             String numero = request.getParameter("numero");
-            int etage = Integer.parseInt(request.getParameter("etage"));
+            String etageParam = request.getParameter("etage");
 
+            // Conserver les valeurs saisies
+            request.setAttribute("numero", numero);
+            request.setAttribute("batimentId", batimentIdParam);
+            request.setAttribute("etage", etageParam);
+
+            // Vérifier l'identifiant de la salle
+            if (idParam == null || idParam.isBlank()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant de salle manquant."
+                );
+                return;
+            }
+
+            Long id = Long.parseLong(idParam);
+
+            // Vérifier le bâtiment
+            if (batimentIdParam == null || batimentIdParam.isBlank()) {
+                request.setAttribute(
+                        "erreurBatimentId",
+                        "Veuillez sélectionner un bâtiment."
+                );
+                reafficherApresErreur(request, response);
+                return;
+            }
+
+            Long batimentId;
+
+            try {
+                batimentId = Long.parseLong(batimentIdParam);
+            } catch (NumberFormatException e) {
+                request.setAttribute(
+                        "erreurBatimentId",
+                        "Veuillez sélectionner un bâtiment valide."
+                );
+                reafficherApresErreur(request, response);
+                return;
+            }
+
+            // Vérifier le numéro
+            if (numero == null || numero.isBlank()) {
+                request.setAttribute(
+                        "erreurNumero",
+                        "Le numéro de la salle est obligatoire."
+                );
+                reafficherApresErreur(request, response);
+                return;
+            }
+
+            // Vérifier l'étage
+            if (etageParam == null || etageParam.isBlank()) {
+                request.setAttribute(
+                        "erreurEtage",
+                        "Veuillez saisir l'étage."
+                );
+                reafficherApresErreur(request, response);
+                return;
+            }
+
+            int etage;
+
+            try {
+                etage = Integer.parseInt(etageParam);
+            } catch (NumberFormatException e) {
+                request.setAttribute(
+                        "erreurEtage",
+                        "Veuillez saisir un étage valide."
+                );
+                reafficherApresErreur(request, response);
+                return;
+            }
+
+            // Appeler le Service
             salleService.update(id, batimentId, numero, etage);
 
+            // Message de succès
             session.setAttribute(
                     "succesSalles",
                     "La salle a été modifiée avec succès."
             );
 
+            // PRG : redirection après modification
             response.sendRedirect(
                     request.getContextPath() + "/admin/salles"
             );
 
         } catch (NumberFormatException e) {
-            request.setAttribute("erreur",
-                    "Veuillez saisir des valeurs numériques valides.");
-            reafficherApresErreur(request, response);
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Identifiant de salle invalide."
+            );
 
         } catch (IllegalArgumentException e) {
-            request.setAttribute("erreur", e.getMessage());
+
+            // Répartir les erreurs selon le champ concerné
+            String message = e.getMessage();
+
+            if (message != null) {
+                String messageMinuscule = message.toLowerCase();
+
+                if (messageMinuscule.contains("numéro")
+                        || messageMinuscule.contains("numero")) {
+
+                    request.setAttribute("erreurNumero", message);
+
+                } else if (messageMinuscule.contains("bâtiment")
+                        || messageMinuscule.contains("batiment")) {
+
+                    request.setAttribute("erreurBatimentId", message);
+
+                } else if (messageMinuscule.contains("étage")
+                        || messageMinuscule.contains("etage")) {
+
+                    request.setAttribute("erreurEtage", message);
+
+                } else {
+                    request.setAttribute("erreur", message);
+                }
+            } else {
+                request.setAttribute(
+                        "erreur",
+                        "Les données saisies sont invalides."
+                );
+            }
+
             reafficherApresErreur(request, response);
 
         } catch (RuntimeException e) {
+
             log("Erreur lors de la modification d'une salle.", e);
-            request.setAttribute("erreur",
-                    "Une erreur interne est survenue.");
+
+            request.setAttribute(
+                    "erreur",
+                    "Une erreur interne est survenue."
+            );
+
             reafficherApresErreur(request, response);
         }
     }
+
+    // =========================
+    // Réafficher le formulaire après erreur
+    // =========================
     private void reafficherApresErreur(
             HttpServletRequest request,
             HttpServletResponse response
     ) throws ServletException, IOException {
 
         try {
-            // Conserver les valeurs saisies
-            request.setAttribute("id", request.getParameter("id"));
-            request.setAttribute("numero", request.getParameter("numero"));
-            request.setAttribute("batimentId", request.getParameter("batimentId"));
-            request.setAttribute("etage", request.getParameter("etage"));
+            String idParam = request.getParameter("id");
 
-            // Récupérer la salle et les bâtiments
-            Long id = Long.parseLong(request.getParameter("id"));
+            if (idParam == null || idParam.isBlank()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant de salle manquant."
+                );
+                return;
+            }
 
+            Long id = Long.parseLong(idParam);
+
+            // Récupérer la salle existante
             Salle salle = salleService.find(id);
+
             request.setAttribute("salle", salle);
 
+            // Recharger les bâtiments et générer un nouveau token
             afficherFormulaire(request, response);
 
+        } catch (NumberFormatException e) {
+
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant de salle invalide."
+                );
+            }
+
+        } catch (IllegalArgumentException e) {
+
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Salle introuvable."
+                );
+            }
+
         } catch (RuntimeException e) {
+
             log("Erreur lors du réaffichage du formulaire.", e);
 
             if (!response.isCommitted()) {

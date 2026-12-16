@@ -34,7 +34,6 @@ public class BatimentServlet extends HttpServlet {
             throws ServletException, IOException {
 
         try {
-
             // 1. Récupérer tous les bâtiments
             request.setAttribute(
                     "batiments",
@@ -59,8 +58,8 @@ public class BatimentServlet extends HttpServlet {
             for (Object[] resultat :
                     batimentService.countSallesByBatiment()) {
 
-                Long batimentId = (Long) resultat[0];
-                Long nombreSalles = (Long) resultat[1];
+                Long batimentId = ((Number) resultat[0]).longValue();
+                Long nombreSalles = ((Number) resultat[1]).longValue();
 
                 sallesParBatiment.put(
                         batimentId,
@@ -76,7 +75,6 @@ public class BatimentServlet extends HttpServlet {
             // 5. Récupérer les messages depuis la session
             HttpSession session = request.getSession();
 
-            // Message de succès
             String succes = (String) session.getAttribute("succes");
 
             if (succes != null) {
@@ -84,7 +82,6 @@ public class BatimentServlet extends HttpServlet {
                 session.removeAttribute("succes");
             }
 
-            // Message d'erreur
             String erreur = (String) session.getAttribute("erreur");
 
             if (erreur != null) {
@@ -92,10 +89,10 @@ public class BatimentServlet extends HttpServlet {
                 session.removeAttribute("erreur");
             }
 
-            // 6. Générer un jeton CSRF pour les formulaires
+            // 6. Générer un token CSRF spécifique aux bâtiments
             String csrfToken = UUID.randomUUID().toString();
 
-            session.setAttribute("csrfToken", csrfToken);
+            session.setAttribute("csrfTokenBatiments", csrfToken);
             request.setAttribute("csrfToken", csrfToken);
 
             // 7. Transmettre les données à la JSP
@@ -105,16 +102,17 @@ public class BatimentServlet extends HttpServlet {
 
         } catch (RuntimeException e) {
 
-            // Journaliser l'erreur sans exposer les détails techniques
             getServletContext().log(
                     "Erreur lors du chargement des bâtiments.",
                     e
             );
 
-            response.sendError(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Impossible de charger les bâtiments."
-            );
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Impossible de charger les bâtiments."
+                );
+            }
         }
     }
 }

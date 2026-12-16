@@ -78,14 +78,14 @@
                 <c:url var="ajouterUrl" value="/admin/batiments/ajouter"/>
 
                 <a href="<c:out value='${ajouterUrl}'/>"
-                   class="btn btn-primary">
+                   class="btn btn-accent">
                     + Ajouter un bâtiment
                 </a>
             </div>
 
             <!-- Recherche -->
             <div class="form-group">
-                <input type="text"
+                <input type="search"
                        id="searchBatiment"
                        class="form-control"
                        placeholder="Rechercher un bâtiment..."
@@ -150,7 +150,7 @@
                                             </c:url>
 
                                             <a href="<c:out value='${modifierUrl}'/>"
-                                               class="btn btn-accent">
+                                               class="btn btn-secondary">
                                                 Modifier
                                             </a>
 
@@ -162,12 +162,11 @@
                                                   action="<c:out value='${supprimerUrl}'/>"
                                                   style="display:inline;">
 
-                                                <!-- Identifiant du bâtiment -->
                                                 <input type="hidden"
                                                        name="id"
                                                        value="<c:out value='${batiment.id}'/>">
 
-                                                <!-- Jeton CSRF -->
+                                                <!-- Token CSRF -->
                                                 <input type="hidden"
                                                        name="csrfToken"
                                                        value="<c:out value='${csrfToken}'/>">
@@ -190,7 +189,7 @@
 
                             <c:otherwise>
 
-                                <tr>
+                                <tr id="emptyRow">
                                     <td colspan="5">
                                         Aucun bâtiment disponible.
                                     </td>
@@ -221,14 +220,18 @@
 
             const searchValue = this.value
                 .toLocaleLowerCase("fr")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
                 .trim();
 
-            const rows = tableBody.querySelectorAll("tr");
+            const rows = tableBody.querySelectorAll("tr:not(#emptyRow)");
 
             rows.forEach(function (row) {
 
                 const rowText = row.textContent
-                    .toLocaleLowerCase("fr");
+                    .toLocaleLowerCase("fr")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
 
                 row.style.display = rowText.includes(searchValue)
                     ? ""

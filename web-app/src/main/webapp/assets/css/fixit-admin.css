@@ -71,12 +71,12 @@ body {
 .brand-section {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 20px;
 }
 
 .brand-logo {
-    width: 65px;
-    height: 55px;
+    width: 70px;
+    height: 60px;
     object-fit: contain;
 }
 
@@ -121,7 +121,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 3px;
-    font-size: 12px;
+    font-size: 18px;
     font-weight: 500;
     transition: background-color 0.2s ease;
 }
@@ -337,7 +337,13 @@ body {
 
 
 /* ===== PAGE AJOUTER BATIMENT ===== */
-
+.error-message {
+    display: block;
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 500;
+}
 .add-building-card {
     max-width: 850px;
     margin: 45px auto;

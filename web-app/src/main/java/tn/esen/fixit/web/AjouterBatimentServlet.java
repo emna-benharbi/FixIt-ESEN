@@ -20,6 +20,9 @@ public class AjouterBatimentServlet extends HttpServlet {
 
     private BatimentService batimentService;
 
+    private static final String CSRF_SESSION_KEY =
+            "csrfTokenAjouterBatiment";
+
     @Override
     public void init() throws ServletException {
         batimentService = new BatimentService();
@@ -47,7 +50,7 @@ public class AjouterBatimentServlet extends HttpServlet {
         // Vérification CSRF
         String tokenSession = session == null
                 ? null
-                : (String) session.getAttribute("csrfToken");
+                : (String) session.getAttribute(CSRF_SESSION_KEY);
 
         String tokenRecu = request.getParameter("csrfToken");
 
@@ -64,7 +67,7 @@ public class AjouterBatimentServlet extends HttpServlet {
         }
 
         // Jeton à usage unique
-        session.removeAttribute("csrfToken");
+        session.removeAttribute(CSRF_SESSION_KEY);
 
         // Récupération des données
         String nom = request.getParameter("nom");
@@ -85,22 +88,34 @@ public class AjouterBatimentServlet extends HttpServlet {
                     "Le bâtiment a été ajouté avec succès."
             );
 
-            // Redirection vers la liste
+            // Redirection après POST
             response.sendRedirect(
-                    request.getContextPath() + "/admin/batiments"
+                    response.encodeRedirectURL(
+                            request.getContextPath() + "/admin/batiments"
+                    )
             );
 
         } catch (IllegalArgumentException e) {
 
-            // Erreur de validation
-            request.setAttribute("erreur", e.getMessage());
+            // Distinguer les erreurs selon le champ concerné
+            String message = e.getMessage();
+
+            if (message != null &&
+                    message.toLowerCase().contains("description")) {
+
+                request.setAttribute("erreurDescription", message);
+
+            } else {
+                request.setAttribute("erreurNom", message);
+            }
+
             afficherFormulaire(request, response);
 
         } catch (RuntimeException e) {
 
-            // Erreur technique
             getServletContext().log(
-                    "Erreur lors de l'ajout d'un bâtiment.", e
+                    "Erreur lors de l'ajout d'un bâtiment.",
+                    e
             );
 
             request.setAttribute(
@@ -121,7 +136,7 @@ public class AjouterBatimentServlet extends HttpServlet {
 
         String csrfToken = UUID.randomUUID().toString();
 
-        session.setAttribute("csrfToken", csrfToken);
+        session.setAttribute(CSRF_SESSION_KEY, csrfToken);
         request.setAttribute("csrfToken", csrfToken);
 
         request.getRequestDispatcher(

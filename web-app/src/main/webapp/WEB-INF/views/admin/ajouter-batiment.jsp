@@ -12,6 +12,16 @@
 
     <link rel="stylesheet"
           href="<c:out value='${pageContext.request.contextPath}'/>/assets/css/fixit-admin.css">
+
+    <style>
+        .error-message {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+    </style>
 </head>
 
 <body>
@@ -28,7 +38,7 @@
             </div>
         </div>
 
-        <%-- Message d'erreur éventuel --%>
+        <%-- Message d'erreur générale --%>
         <c:if test="${not empty erreur}">
             <div class="alert alert-error" role="alert">
                 <c:out value="${erreur}"/>
@@ -53,7 +63,8 @@
             <div class="add-building-body">
 
                 <form method="post"
-                      action="${pageContext.request.contextPath}/admin/batiments/ajouter">
+                      action="${pageContext.request.contextPath}/admin/batiments/ajouter"
+                      novalidate>
 
                     <%-- Protection CSRF --%>
                     <input type="hidden"
@@ -77,6 +88,12 @@
                             value="<c:out value='${nom}'/>"
                             required>
 
+                        <c:if test="${not empty erreurNom}">
+                            <small class="error-message" role="alert">
+                                <c:out value="${erreurNom}"/>
+                            </small>
+                        </c:if>
+
                     </div>
 
                     <%-- Description --%>
@@ -93,6 +110,12 @@
                             rows="4"
                             maxlength="255"
                             placeholder="Description du bâtiment (optionnelle)..."><c:out value="${description}"/></textarea>
+
+                        <c:if test="${not empty erreurDescription}">
+                            <small class="error-message" role="alert">
+                                <c:out value="${erreurDescription}"/>
+                            </small>
+                        </c:if>
 
                     </div>
 

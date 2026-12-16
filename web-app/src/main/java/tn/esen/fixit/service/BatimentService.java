@@ -54,7 +54,6 @@ public class BatimentService {
         }
 
         nom = nom.trim();
-
         // Vérifier la longueur du nom
         if (nom.length() > 100) {
             throw new IllegalArgumentException(
@@ -83,7 +82,6 @@ public class BatimentService {
                     "Un bâtiment portant ce nom existe déjà."
             );
         }
-
         return batimentDao.create(nom, description);
     }
 

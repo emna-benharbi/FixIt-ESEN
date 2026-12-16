@@ -9,7 +9,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier une salle - FixIt ESEN</title>
+
     <link rel="stylesheet" href="<c:url value='/assets/css/fixit-admin.css'/>">
+
+    <style>
+        .error-message {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+    </style>
 </head>
 
 <body>
@@ -31,23 +42,29 @@
 
         <div class="card-body add-building-body">
 
+            <!-- Erreur générale : uniquement pour les erreurs techniques -->
             <c:if test="${not empty erreur}">
-                <div class="alert alert-danger">
+                <div class="alert alert-danger" role="alert">
                     <c:out value="${erreur}"/>
                 </div>
             </c:if>
 
             <form method="post"
-                  action="<c:url value='/admin/salles/modifier'/>">
+                  action="<c:url value='/admin/salles/modifier'/>"
+                  novalidate>
 
-                <input type="hidden" name="csrfToken"
+                <input type="hidden"
+                       name="csrfToken"
                        value="<c:out value='${csrfToken}'/>">
 
-                <input type="hidden" name="id"
+                <input type="hidden"
+                       name="id"
                        value="<c:out value='${salle.id}'/>">
 
+                <!-- Numéro -->
                 <div class="form-group">
                     <label for="numero">Numéro de la salle</label>
+
                     <input type="text"
                            id="numero"
                            name="numero"
@@ -55,10 +72,18 @@
                            maxlength="50"
                            required
                            value="<c:out value='${empty numero ? salle.numero : numero}'/>">
+
+                    <c:if test="${not empty erreurNumero}">
+                        <span class="error-message">
+                            <c:out value="${erreurNumero}"/>
+                        </span>
+                    </c:if>
                 </div>
 
+                <!-- Bâtiment -->
                 <div class="form-group">
                     <label for="batimentId">Bâtiment</label>
+
                     <select id="batimentId"
                             name="batimentId"
                             class="form-control"
@@ -66,7 +91,9 @@
 
                         <c:forEach var="batiment" items="${batiments}">
                             <option value="<c:out value='${batiment.id}'/>"
-                                <c:if test="${empty batimentId ? batiment.id == salle.batiment.id : batiment.id == batimentId}">
+                                <c:if test="${empty batimentId
+                                    ? batiment.id == salle.batiment.id
+                                    : batiment.id == batimentId}">
                                     selected
                                 </c:if>>
                                 <c:out value="${batiment.nom}"/>
@@ -74,10 +101,18 @@
                         </c:forEach>
 
                     </select>
+
+                    <c:if test="${not empty erreurBatimentId}">
+                        <span class="error-message">
+                            <c:out value="${erreurBatimentId}"/>
+                        </span>
+                    </c:if>
                 </div>
 
+                <!-- Étage -->
                 <div class="form-group">
                     <label for="etage">Étage</label>
+
                     <input type="number"
                            id="etage"
                            name="etage"
@@ -85,6 +120,12 @@
                            min="0"
                            required
                            value="<c:out value='${empty etage ? salle.etage : etage}'/>">
+
+                    <c:if test="${not empty erreurEtage}">
+                        <span class="error-message">
+                            <c:out value="${erreurEtage}"/>
+                        </span>
+                    </c:if>
                 </div>
 
                 <div class="add-building-actions">
@@ -106,6 +147,5 @@
     </div>
 
 </main>
-
 </body>
 </html>

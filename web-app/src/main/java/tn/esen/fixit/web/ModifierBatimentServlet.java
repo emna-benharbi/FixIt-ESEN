@@ -1,5 +1,4 @@
 
-
 package tn.esen.fixit.web;
 
 import java.io.IOException;
@@ -22,51 +21,86 @@ public class ModifierBatimentServlet extends HttpServlet {
 
     private BatimentService batimentService;
 
+    private static final String CSRF_SESSION_KEY =
+            "csrfTokenModifierBatiment";
+
     @Override
     public void init() throws ServletException {
         batimentService = new BatimentService();
     }
 
-    // Afficher le formulaire de modification
+    // GET : afficher le formulaire de modification
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
 
+        String idParam = request.getParameter("id");
+
+        if (idParam == null || idParam.isBlank()) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Identifiant du bâtiment manquant."
+            );
+            return;
+        }
+
         try {
-            Long id = Long.parseLong(request.getParameter("id"));
+            Long id = Long.parseLong(idParam);
+
+            if (id <= 0) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant invalide."
+                );
+                return;
+            }
 
             Batiment batiment = batimentService.find(id);
+
+            if (batiment == null) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Bâtiment introuvable."
+                );
+                return;
+            }
 
             request.setAttribute("batiment", batiment);
 
             afficherFormulaire(request, response);
 
         } catch (NumberFormatException e) {
+
             response.sendError(
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Identifiant invalide."
             );
 
         } catch (IllegalArgumentException e) {
+
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
-                    e.getMessage()
+                    "Bâtiment introuvable."
             );
 
         } catch (RuntimeException e) {
+
             getServletContext().log(
-                    "Erreur lors de la récupération du bâtiment.", e
+                    "Erreur lors de la récupération du bâtiment.",
+                    e
             );
 
-            response.sendError(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Une erreur technique est survenue."
-            );
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Une erreur technique est survenue."
+                );
+            }
         }
     }
 
-    // Enregistrer les modifications
+    // POST : enregistrer les modifications
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
@@ -76,10 +110,18 @@ public class ModifierBatimentServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
+        // Vérification de la session
+        if (session == null) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Session expirée. Veuillez recharger le formulaire."
+            );
+            return;
+        }
+
         // Vérification CSRF
-        String tokenSession = session == null
-                ? null
-                : (String) session.getAttribute("csrfToken");
+        String tokenSession =
+                (String) session.getAttribute(CSRF_SESSION_KEY);
 
         String tokenRecu = request.getParameter("csrfToken");
 
@@ -96,41 +138,75 @@ public class ModifierBatimentServlet extends HttpServlet {
         }
 
         // Jeton à usage unique
-        session.removeAttribute("csrfToken");
+        session.removeAttribute(CSRF_SESSION_KEY);
+
+        String idParam = request.getParameter("id");
+        String nom = request.getParameter("nom");
+        String description = request.getParameter("description");
 
         try {
-            Long id = Long.parseLong(request.getParameter("id"));
 
-            String nom = request.getParameter("nom");
-            String description = request.getParameter("description");
+            // Validation de l'identifiant
+            if (idParam == null || idParam.isBlank()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant manquant."
+                );
+                return;
+            }
+
+            Long id = Long.parseLong(idParam);
+
+            if (id <= 0) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant invalide."
+                );
+                return;
+            }
 
             // Modification via le Service
             batimentService.update(id, nom, description);
 
-            // Message de succès temporaire
+            // Message de succès
             session.setAttribute(
                     "succes",
                     "Le bâtiment a été modifié avec succès."
             );
 
-            // Redirection vers la liste
+            // PRG : Post / Redirect / Get
             response.sendRedirect(
                     request.getContextPath() + "/admin/batiments"
             );
 
         } catch (NumberFormatException e) {
+
             response.sendError(
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Identifiant invalide."
             );
 
         } catch (IllegalArgumentException e) {
-            request.setAttribute("erreur", e.getMessage());
+
+            String message = e.getMessage();
+
+            if (message != null
+                    && message.toLowerCase().contains("description")) {
+
+                request.setAttribute("erreurDescription", message);
+
+            } else {
+
+                request.setAttribute("erreurNom", message);
+            }
+
             reafficherFormulaire(request, response);
 
         } catch (RuntimeException e) {
+
             getServletContext().log(
-                    "Erreur lors de la modification du bâtiment.", e
+                    "Erreur lors de la modification du bâtiment.",
+                    e
             );
 
             request.setAttribute(
@@ -149,9 +225,11 @@ public class ModifierBatimentServlet extends HttpServlet {
 
         HttpSession session = request.getSession();
 
+        // Générer un nouveau token CSRF
         String csrfToken = UUID.randomUUID().toString();
 
-        session.setAttribute("csrfToken", csrfToken);
+        session.setAttribute(CSRF_SESSION_KEY, csrfToken);
+
         request.setAttribute("csrfToken", csrfToken);
 
         request.getRequestDispatcher(
@@ -165,29 +243,78 @@ public class ModifierBatimentServlet extends HttpServlet {
             throws ServletException, IOException {
 
         try {
-            Long id = Long.parseLong(request.getParameter("id"));
 
+            String idParam = request.getParameter("id");
+
+            if (idParam == null || idParam.isBlank()) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant invalide."
+                );
+                return;
+            }
+
+            Long id = Long.parseLong(idParam);
+
+            if (id <= 0) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Identifiant invalide."
+                );
+                return;
+            }
+
+            // Recharger le bâtiment depuis le Service
             Batiment batiment = batimentService.find(id);
 
+            if (batiment == null) {
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Bâtiment introuvable."
+                );
+                return;
+            }
+
             // Conserver les valeurs saisies
-            batiment.setNom(request.getParameter("nom"));
-            batiment.setDescription(request.getParameter("description"));
+            request.setAttribute("nom", request.getParameter("nom"));
+
+            request.setAttribute(
+                    "description",
+                    request.getParameter("description")
+            );
 
             request.setAttribute("batiment", batiment);
 
+            // Générer un nouveau token et afficher le formulaire
             afficherFormulaire(request, response);
 
         } catch (NumberFormatException e) {
+
             response.sendError(
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Identifiant invalide."
             );
 
         } catch (IllegalArgumentException e) {
+
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
-                    e.getMessage()
+                    "Bâtiment introuvable."
             );
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Erreur lors du rechargement du formulaire de modification.",
+                    e
+            );
+
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Impossible de réafficher le formulaire."
+                );
+            }
         }
     }
 }

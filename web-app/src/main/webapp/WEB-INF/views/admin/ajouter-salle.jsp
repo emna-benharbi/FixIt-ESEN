@@ -1,4 +1,5 @@
 
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
@@ -13,6 +14,16 @@
 
     <link rel="stylesheet"
           href="<c:url value='/assets/css/fixit-admin.css'/>">
+
+    <style>
+        .error-message {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+    </style>
 </head>
 
 <body>
@@ -33,9 +44,9 @@
         / <strong>Ajouter une salle</strong>
     </div>
 
-    <!-- Message d'erreur -->
+    <!-- Erreur générale -->
     <c:if test="${not empty erreur}">
-        <div class="alert alert-error">
+        <div class="alert alert-error" role="alert">
             <c:out value="${erreur}"/>
         </div>
     </c:if>
@@ -44,6 +55,7 @@
 
         <div class="card-header add-building-header">
             <div class="building-icon">+</div>
+
             <div>
                 <h2>Informations de la salle</h2>
                 <p>Veuillez remplir les champs ci-dessous.</p>
@@ -53,7 +65,8 @@
         <div class="add-building-body">
 
             <form method="post"
-                  action="<c:url value='/admin/salles/ajouter'/>">
+                  action="<c:url value='/admin/salles/ajouter'/>"
+                  novalidate>
 
                 <input type="hidden"
                        name="csrfToken"
@@ -61,6 +74,7 @@
 
                 <!-- Bâtiment -->
                 <div class="form-group">
+
                     <label for="batimentId">Bâtiment *</label>
 
                     <select id="batimentId"
@@ -73,19 +87,30 @@
                         <c:forEach items="${batiments}" var="batiment">
 
                             <option value="<c:out value='${batiment.id}'/>"
-                                <c:if test="${batimentId == batiment.id}">
+                                <c:if test="${not empty batimentId
+                                    and batimentId == batiment.id}">
                                     selected
                                 </c:if>>
+
                                 <c:out value="${batiment.nom}"/>
+
                             </option>
 
                         </c:forEach>
 
                     </select>
+
+                    <c:if test="${not empty erreurBatimentId}">
+                        <small class="error-message" role="alert">
+                            <c:out value="${erreurBatimentId}"/>
+                        </small>
+                    </c:if>
+
                 </div>
 
                 <!-- Numéro -->
                 <div class="form-group">
+
                     <label for="numero">Numéro de la salle *</label>
 
                     <input type="text"
@@ -96,10 +121,18 @@
                            placeholder="Exemple : A101"
                            value="<c:out value='${numero}'/>"
                            required>
+
+                    <c:if test="${not empty erreurNumero}">
+                        <small class="error-message" role="alert">
+                            <c:out value="${erreurNumero}"/>
+                        </small>
+                    </c:if>
+
                 </div>
 
                 <!-- Étage -->
                 <div class="form-group">
+
                     <label for="etage">Étage *</label>
 
                     <input type="number"
@@ -110,6 +143,13 @@
                            placeholder="Exemple : 1"
                            value="<c:out value='${etage}'/>"
                            required>
+
+                    <c:if test="${not empty erreurEtage}">
+                        <small class="error-message" role="alert">
+                            <c:out value="${erreurEtage}"/>
+                        </small>
+                    </c:if>
+
                 </div>
 
                 <!-- Boutons -->

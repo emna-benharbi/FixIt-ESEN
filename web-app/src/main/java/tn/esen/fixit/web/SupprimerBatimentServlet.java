@@ -19,12 +19,14 @@ public class SupprimerBatimentServlet extends HttpServlet {
 
     private BatimentService batimentService;
 
+    private static final String CSRF_SESSION_KEY = "csrfTokenBatiments";
+
     @Override
     public void init() throws ServletException {
         batimentService = new BatimentService();
     }
 
-    // Supprimer un bâtiment
+    // POST : supprimer un bâtiment
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
@@ -34,10 +36,18 @@ public class SupprimerBatimentServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
+        // Vérification de la session
+        if (session == null) {
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Session expirée. Veuillez vous reconnecter."
+            );
+            return;
+        }
+
         // Vérification CSRF
-        String tokenSession = session == null
-                ? null
-                : (String) session.getAttribute("csrfToken");
+        String tokenSession =
+                (String) session.getAttribute(CSRF_SESSION_KEY);
 
         String tokenRecu = request.getParameter("csrfToken");
 
@@ -54,16 +64,30 @@ public class SupprimerBatimentServlet extends HttpServlet {
         }
 
         // Jeton à usage unique
-        session.removeAttribute("csrfToken");
+        session.removeAttribute(CSRF_SESSION_KEY);
 
         try {
+
             // Récupérer l'identifiant
-            Long id = Long.parseLong(request.getParameter("id"));
+            String idParam = request.getParameter("id");
+
+            if (idParam == null || idParam.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Identifiant du bâtiment manquant."
+                );
+            }
+
+            Long id = Long.parseLong(idParam);
+
+            if (id <= 0) {
+                throw new IllegalArgumentException(
+                        "Identifiant du bâtiment invalide."
+                );
+            }
 
             // Suppression via le Service
             batimentService.delete(id);
 
-            // Message de succès
             session.setAttribute(
                     "succes",
                     "Le bâtiment a été supprimé avec succès."
@@ -78,6 +102,7 @@ public class SupprimerBatimentServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
+            // Message de validation métier
             session.setAttribute(
                     "erreur",
                     e.getMessage()
@@ -86,7 +111,8 @@ public class SupprimerBatimentServlet extends HttpServlet {
         } catch (RuntimeException e) {
 
             getServletContext().log(
-                    "Erreur lors de la suppression du bâtiment.", e
+                    "Erreur lors de la suppression du bâtiment.",
+                    e
             );
 
             session.setAttribute(
@@ -95,9 +121,11 @@ public class SupprimerBatimentServlet extends HttpServlet {
             );
         }
 
-        // Retour à la liste
+        // PRG : retour à la liste
         response.sendRedirect(
-                request.getContextPath() + "/admin/batiments"
+                response.encodeRedirectURL(
+                        request.getContextPath() + "/admin/batiments"
+                )
         );
     }
 }

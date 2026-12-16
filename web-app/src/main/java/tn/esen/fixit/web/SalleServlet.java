@@ -1,5 +1,5 @@
 
-package tn.esen.fixit.web.admin;
+package tn.esen.fixit.web;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -8,10 +8,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import tn.esen.fixit.dao.BatimentDao;
-import tn.esen.fixit.dao.EquipementDao;
 import tn.esen.fixit.model.Salle;
 import tn.esen.fixit.service.SalleService;
+import tn.esen.fixit.service.BatimentService;
+import tn.esen.fixit.service.EquipementService;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -23,14 +23,14 @@ import java.util.UUID;
 public class SalleServlet extends HttpServlet {
 
     private SalleService salleService;
-    private BatimentDao batimentDao;
-    private EquipementDao equipementDao;
+    private BatimentService batimentService;
+    private EquipementService equipementService;
 
     @Override
-    public void init() {
+    public void init() throws ServletException {
         salleService = new SalleService();
-        batimentDao = new BatimentDao();
-        equipementDao = new EquipementDao();
+        batimentService = new BatimentService();
+        equipementService = new EquipementService();
     }
 
     @Override
@@ -43,50 +43,89 @@ public class SalleServlet extends HttpServlet {
             List<Salle> salles = salleService.findAll();
 
             // 2. Récupérer tous les bâtiments
-            request.setAttribute("batiments", batimentDao.findAll());
+            request.setAttribute(
+                    "batiments",
+                    batimentService.findAll()
+            );
 
             // 3. Calculer le nombre d'équipements par salle
             Map<Long, Long> equipementsParSalle = new HashMap<>();
 
             for (Salle salle : salles) {
-                long nombre = equipementDao.countBySalle(salle.getId());
-                equipementsParSalle.put(salle.getId(), nombre);
+                long nombre = equipementService.countBySalle(
+                        salle.getId()
+                );
+
+                equipementsParSalle.put(
+                        salle.getId(),
+                        nombre
+                );
             }
 
             // 4. Préparer les données pour la JSP
             request.setAttribute("salles", salles);
             request.setAttribute("equipementsParSalle", equipementsParSalle);
-            request.setAttribute("totalSalles", salleService.count());
-            request.setAttribute("totalBatiments", batimentDao.count());
+
+            request.setAttribute(
+                    "totalSalles",
+                    salleService.count()
+            );
+
+            request.setAttribute(
+                    "totalBatiments",
+                    batimentService.count()
+            );
 
             // 5. Récupérer les messages temporaires
             HttpSession session = request.getSession();
 
-            request.setAttribute("succes",
-                    session.getAttribute("succesSalles"));
+            request.setAttribute(
+                    "succes",
+                    session.getAttribute("succesSalles")
+            );
             session.removeAttribute("succesSalles");
 
-            request.setAttribute("erreur",
-                    session.getAttribute("erreurSalles"));
+            request.setAttribute(
+                    "erreur",
+                    session.getAttribute("erreurSalles")
+            );
             session.removeAttribute("erreurSalles");
 
-            // 6. Générer un token CSRF réservé à la gestion des salles
+            // 6. Générer les tokens CSRF indépendants
+
+            // Token pour les opérations générales de la page
             String csrfToken = UUID.randomUUID().toString();
             session.setAttribute("csrfTokenSalles", csrfToken);
             request.setAttribute("csrfToken", csrfToken);
 
-            // 7. Afficher la page
+            // Token pour modifier une salle
+            String csrfTokenModifier = UUID.randomUUID().toString();
+            session.setAttribute("csrfTokenModifierSalle", csrfTokenModifier);
+            request.setAttribute("csrfTokenModifierSalle", csrfTokenModifier);
+
+            // Token pour supprimer une salle
+            String csrfTokenSupprimer = UUID.randomUUID().toString();
+            session.setAttribute("csrfTokenSupprimerSalle", csrfTokenSupprimer);
+            request.setAttribute("csrfTokenSupprimerSalle", csrfTokenSupprimer);
+
+            // 7. Afficher la JSP
             request.getRequestDispatcher(
                     "/WEB-INF/views/admin/gestion-salles.jsp"
             ).forward(request, response);
 
         } catch (RuntimeException e) {
+
             getServletContext().log(
-                    "Erreur lors du chargement des salles", e);
-            response.sendError(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Impossible de charger les salles."
+                    "Erreur lors du chargement des salles.",
+                    e
             );
+
+            if (!response.isCommitted()) {
+                response.sendError(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Impossible de charger les salles."
+                );
+            }
         }
     }
 }
