@@ -7,4 +7,9 @@ import jakarta.persistence.*;
 public class Admin extends Utilisateur {
 
     public Admin() {}
+
+    @Override
+    public Role getRole() {
+        return Role.ADMIN;
+    }
 }

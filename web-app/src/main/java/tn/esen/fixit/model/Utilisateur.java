@@ -24,7 +24,7 @@ public abstract class Utilisateur {
     @Column(name = "motdepasse", nullable = false, length = 100)
     private String motDePasse;
 
-
+    public abstract Role getRole();
     public Utilisateur() {}
     public Long getId() { return id; }
     public String getNom() { return nom; }

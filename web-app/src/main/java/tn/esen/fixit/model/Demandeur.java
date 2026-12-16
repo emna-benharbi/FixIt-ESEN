@@ -7,4 +7,9 @@ import jakarta.persistence.*;
 public class Demandeur extends Utilisateur {
 
     public Demandeur() {}
+
+    @Override
+    public Role getRole() {
+        return Role.DEMANDEUR;
+    }
 }

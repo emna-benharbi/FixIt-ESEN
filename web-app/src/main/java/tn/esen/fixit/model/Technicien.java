@@ -11,6 +11,10 @@ public class Technicien extends Utilisateur {
 
     public Technicien() {}
 
+    @Override
+    public Role getRole() {
+        return Role.TECHNICIEN;
+    }
     public TypeEquipement getSpecialite() {
         return specialite;
     }
