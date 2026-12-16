@@ -65,6 +65,22 @@ public class SalleDao {
             return resultat.isEmpty() ? null : resultat.get(0);
         }
     }
+    /** Modifier une salle */
+    public void update(Long id, Long batimentId, String numero, int etage) {
+        JpaUtil.tx(em -> {
+            Salle salle = em.find(Salle.class, id);
+
+            if (salle != null) {
+                Batiment batiment = em.getReference(Batiment.class, batimentId);
+
+                salle.setBatiment(batiment);
+                salle.setNumero(numero);
+                salle.setEtage(etage);
+            }
+
+            return null;
+        });
+    }
     public void delete(Long id) {
         JpaUtil.tx(em -> {
             Salle s = em.find(Salle.class, id);

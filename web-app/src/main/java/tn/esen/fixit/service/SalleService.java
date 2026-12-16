@@ -108,6 +108,63 @@ public class SalleService {
         return salleDao.create(batimentId, numero, etage);
     }
 
+    /** Modifier une salle */
+    public Salle update(Long id, Long batimentId, String numero, int etage) {
+
+        // Vérifier que la salle existe
+        Salle salle = find(id);
+
+        // Vérifier le bâtiment
+        if (batimentId == null || batimentId <= 0) {
+            throw new IllegalArgumentException(
+                    "Identifiant du bâtiment invalide."
+            );
+        }
+
+        if (batimentDao.find(batimentId) == null) {
+            throw new IllegalArgumentException(
+                    "Le bâtiment sélectionné n'existe pas."
+            );
+        }
+
+        // Vérifier le numéro
+        if (numero == null || numero.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Le numéro de la salle est obligatoire."
+            );
+        }
+
+        numero = numero.trim();
+
+        if (numero.length() > 50) {
+            throw new IllegalArgumentException(
+                    "Le numéro de la salle ne doit pas dépasser 50 caractères."
+            );
+        }
+
+        // Vérifier l'étage
+        if (etage < 0) {
+            throw new IllegalArgumentException(
+                    "L'étage ne peut pas être négatif."
+            );
+        }
+
+        // Vérifier le doublon uniquement si le numéro ou le bâtiment change
+        boolean numeroChange = !salle.getNumero().equalsIgnoreCase(numero);
+        boolean batimentChange = !salle.getBatiment().getId().equals(batimentId);
+
+        if (numeroChange || batimentChange) {
+            if (salleDao.existsByNumero(batimentId, numero)) {
+                throw new IllegalArgumentException(
+                        "Une salle portant ce numéro existe déjà dans ce bâtiment."
+                );
+            }
+        }
+
+        salleDao.update(id, batimentId, numero, etage);
+
+        return salleDao.find(id);
+    }
     /**
       Supprimer une salle sachant que
      La suppression est interdite si la salle contient des équipements */

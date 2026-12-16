@@ -1,8 +1,10 @@
 
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <link rel="stylesheet"
-      href="${pageContext.request.contextPath}/assets/css/fixit-admin.css">
+      href="<c:url value='/assets/css/fixit-admin.css'/>">
 
 <!-- Barre supérieure -->
 <div class="topbar">
@@ -18,7 +20,7 @@
 
     <div class="brand-section">
         <img
-            src="${pageContext.request.contextPath}/assets/image/logo-esen.png"
+            src="<c:url value='/assets/image/logo-esen.png'/>"
             alt="Logo ESEN"
             class="brand-logo">
 
@@ -37,32 +39,32 @@
 <!-- Menu de navigation -->
 <nav class="main-nav">
 
-    <a href="${pageContext.request.contextPath}/admin/dashboard"
+    <a href="<c:url value='/admin/dashboard'/>"
        class="nav-link">
         <span>Dashboard</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/batiments"
+    <a href="<c:url value='/admin/batiments'/>"
        class="nav-link">
         <span>Bâtiments</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/salles"
+    <a href="<c:url value='/admin/salles'/>"
        class="nav-link">
         <span>Salles</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/equipements"
+    <a href="<c:url value='/admin/equipements'/>"
        class="nav-link">
         <span>Équipements</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/interventions"
+    <a href="<c:url value='/admin/interventions'/>"
        class="nav-link">
         <span>Interventions</span>
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/utilisateurs"
+    <a href="<c:url value='/admin/utilisateurs'/>"
        class="nav-link">
         <span>Utilisateurs</span>
     </a>
