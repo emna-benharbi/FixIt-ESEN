@@ -1,6 +1,8 @@
 package tn.esen.fixit.model;
 
 import jakarta.persistence.*;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 
 @Entity
 @Table(name = "utilisateur")
@@ -20,6 +22,10 @@ public abstract class Utilisateur {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "etat", nullable = false, length = 20)
+    private EtatUtilisateur etat = EtatUtilisateur.ACTIF;
+
     /** Hash BCrypt (jamais le mot de passe en clair). */
     @Column(name = "motdepasse", nullable = false, length = 100)
     private String motDePasse;
@@ -33,6 +39,13 @@ public abstract class Utilisateur {
     public void setEmail(String email) { this.email = email; }
     public String getMotDePasse() { return motDePasse; }
     public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
+    public EtatUtilisateur getEtat() {
+        return etat;
+    }
+
+    public void setEtat(EtatUtilisateur etat) {
+        this.etat = etat;
+    }
 
 
 }
