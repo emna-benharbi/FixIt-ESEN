@@ -82,7 +82,19 @@ public class TicketDao {
             return ticket;
         });
     }
+    /** Vérifier si un équipement est associé à au moins un ticket */
+    public boolean existsByEquipement(Long equipementId) {
+        try (EntityManager em = JpaUtil.em()) {
+            Long count = em.createQuery(
+                            "SELECT COUNT(t) FROM Ticket t WHERE t.equipement.id = :id",
+                            Long.class
+                    )
+                    .setParameter("id", equipementId)
+                    .getSingleResult();
 
+            return count > 0;
+        }
+    }
     /** Consulter les tickets d'un demandeur. */
     public List<Ticket> findByDemandeur(Long demandeurId) {
         try (EntityManager em = JpaUtil.em()) {

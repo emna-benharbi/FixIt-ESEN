@@ -511,4 +511,92 @@ body {
         grid-template-columns: 1fr;
     }
 }
+/* ==============================
+   Gestion des équipements
+============================== */
 
+.equipements-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.equipements-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.equipement-status-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.equipement-status-form .form-control {
+    min-width: 120px;
+    padding: 8px;
+}
+
+.equipement-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.equipement-status-en-service {
+    background-color: #D1E7DD;
+    color: #0F5132;
+}
+
+.equipement-status-en-panne {
+    background-color: #F8D7DA;
+    color: #842029;
+}
+
+.equipement-status-a-remplacer {
+    background-color: #FFF3CD;
+    color: #664D03;
+}
+
+.equipement-form-card {
+    max-width: 850px;
+    margin: 35px auto;
+}
+
+.equipement-form-card .content-card {
+    padding: 30px;
+}
+
+.equipement-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 768px) {
+    .equipements-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .equipement-status-form {
+        flex-wrap: wrap;
+    }
+
+    .equipement-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+}
+#aucunResultat {
+    display: none;
+}

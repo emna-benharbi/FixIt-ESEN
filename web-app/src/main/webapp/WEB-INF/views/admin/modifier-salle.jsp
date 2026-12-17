@@ -12,15 +12,6 @@
 
     <link rel="stylesheet" href="<c:url value='/assets/css/fixit-admin.css'/>">
 
-    <style>
-        .error-message {
-            display: block;
-            color: #dc2626;
-            font-size: 13px;
-            margin-top: 6px;
-            font-weight: 500;
-        }
-    </style>
 </head>
 
 <body>
