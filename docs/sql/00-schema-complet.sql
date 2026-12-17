@@ -4,7 +4,9 @@ CREATE TABLE utilisateur (
     email       VARCHAR(150) NOT NULL UNIQUE,
     motdepasse  VARCHAR(100) NOT NULL,           -- hash BCrypt (60 caractères)
     role        VARCHAR(20)  NOT NULL CHECK (role IN ('DEMANDEUR','TECHNICIEN','ADMIN')),
-    specialite VARCHAR(20)    CHECK (specialite IS NULL OR specialite IN ('PROJECTEUR', 'CLIMATISATION', 'PC', 'AUTRE'))
+    specialite VARCHAR(20)    CHECK (specialite IS NULL OR specialite IN ('PROJECTEUR', 'CLIMATISATION', 'PC', 'AUTRE')),
+    etat VARCHAR(20) NOT NULL DEFAULT 'ACTIF'
+        CHECK (etat IN ('ACTIF', 'INACTIF'))
 );
 
 CREATE TABLE batiment (
