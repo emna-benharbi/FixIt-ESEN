@@ -1,31 +1,46 @@
+
 package tn.esen.fixit.dao;
 
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import tn.esen.fixit.model.Technicien;
+import tn.esen.fixit.model.EtatUtilisateur;
 import tn.esen.fixit.model.Utilisateur;
 import tn.esen.fixit.util.JpaUtil;
 
 public class UtilisateurDao {
 
-    /** Rechercher un utilisateur par son identifiant (retourne null si introuvable). */
+    /**
+     * Rechercher un utilisateur par son identifiant.
+     * Retourne null si introuvable.
+     */
     public Utilisateur find(Long id) {
         try (EntityManager em = JpaUtil.em()) {
             return em.find(Utilisateur.class, id);
         }
     }
 
-    /** Rechercher un utilisateur par son email, sans tenir compte des majuscules (null si introuvable). */
+    /**
+     * Rechercher un utilisateur par email,
+     * sans tenir compte des majuscules.
+     */
     public Utilisateur findByEmail(String email) {
         try (EntityManager em = JpaUtil.em()) {
-            List<Utilisateur> r = em.createQuery(
-                            "SELECT u FROM Utilisateur u WHERE LOWER(u.email) = LOWER(:email)", Utilisateur.class)
+            List<Utilisateur> resultats = em.createQuery(
+                            "SELECT u FROM Utilisateur u " +
+                                    "WHERE LOWER(u.email) = LOWER(:email)",
+                            Utilisateur.class
+                    )
                     .setParameter("email", email)
                     .getResultList();
-            return r.isEmpty() ? null : r.get(0);
+
+            return resultats.isEmpty() ? null : resultats.get(0);
         }
     }
 
-    /** Ajouter un utilisateur  */
+    /**
+     * Ajouter un utilisateur.
+     */
     public Utilisateur create(Utilisateur utilisateur) {
         return JpaUtil.tx(em -> {
             em.persist(utilisateur);
@@ -33,7 +48,62 @@ public class UtilisateurDao {
         });
     }
 
+    /**
+     * Modifier les informations d'un utilisateur.
+     * Le mot de passe et l'état ne sont pas modifiés ici.
+     */
+    public Utilisateur update(Utilisateur utilisateur) {
+        return JpaUtil.tx(em -> em.merge(utilisateur));
+    }
 
+    /**
+     * Modifier l'état d'un compte.
+     */
+    public void updateEtat(Long id, EtatUtilisateur etat) {
+        JpaUtil.tx(em -> {
+            Utilisateur utilisateur = em.find(Utilisateur.class, id);
 
+            if (utilisateur == null) {
+                throw new IllegalArgumentException(
+                        "Utilisateur introuvable."
+                );
+            }
 
+            utilisateur.setEtat(etat);
+            return null;
+        });
+    }
+    /**
+     * Récupérer uniquement les techniciens actifs.
+     */
+    public List<Technicien> findTechniciensActifs() {
+        try (EntityManager em = JpaUtil.em()) {
+
+            return em.createQuery(
+                            "SELECT t FROM Technicien t " +
+                                    "WHERE t.etat = :etat " +
+                                    "ORDER BY t.nom ASC",
+                            Technicien.class
+                    )
+                    .setParameter("etat", EtatUtilisateur.ACTIF)
+                    .getResultList();
+        }
+    }
+    /**
+     * Modifier l'accès à l'administration d'un utilisateur.
+     */
+    public void updateAdminAccess(Long id, boolean admin) {
+        JpaUtil.tx(em -> {
+            Utilisateur utilisateur = em.find(Utilisateur.class, id);
+
+            if (utilisateur == null) {
+                throw new IllegalArgumentException(
+                        "Utilisateur introuvable."
+                );
+            }
+
+            utilisateur.setAdmin(admin);
+            return null;
+        });
+    }
 }

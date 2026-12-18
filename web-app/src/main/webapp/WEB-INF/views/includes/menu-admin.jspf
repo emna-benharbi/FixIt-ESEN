@@ -9,10 +9,6 @@
 <!-- Barre supérieure -->
 <div class="topbar">
     <div class="topbar-brand">FIXIT ESEN</div>
-
-    <a href="#" class="topbar-notifications">
-        Notifications
-    </a>
 </div>
 
 <!-- En-tête principal -->
@@ -59,9 +55,9 @@
         <span>Équipements</span>
     </a>
 
-    <a href="<c:url value='/admin/interventions'/>"
+    <a href="<c:url value='/admin/tickets'/>"
        class="nav-link">
-        <span>Interventions</span>
+        <span>Tickets</span>
     </a>
 
     <a href="<c:url value='/admin/utilisateurs'/>"

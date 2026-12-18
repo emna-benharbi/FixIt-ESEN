@@ -1,6 +1,11 @@
+
 package tn.esen.fixit.util;
 
-import jakarta.persistence.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.Persistence;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -8,48 +13,132 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.function.Function;
 
-/**Fabrique unique d'EntityManager (exigence de l'énoncé : une seule fabrique)**/
+/**
+ * Fabrique unique d'EntityManager.
+ * Les identifiants sont lus depuis db.properties.
+ */
 public final class JpaUtil {
+
     private static final EntityManagerFactory EMF = creer();
 
-    private JpaUtil() {}
+    private JpaUtil() {
+    }
 
+    /**
+     * Création de l'EntityManagerFactory.
+     */
     private static EntityManagerFactory creer() {
-        /**Identifiants lus dans db.properties (fichier local, non versionné)**/
+
         Map<String, Object> config = new HashMap<>();
-        try (InputStream in = JpaUtil.class.getResourceAsStream("/db.properties")) {
+
+        try (InputStream in =
+                     JpaUtil.class.getResourceAsStream("/db.properties")) {
+
             if (in == null) {
                 throw new IllegalStateException(
-                        "db.properties introuvable : copier db.properties.example en db.properties dans src/main/resources");
+                        "db.properties introuvable : copier db.properties.example "
+                                + "en db.properties dans src/main/resources"
+                );
             }
+
             Properties p = new Properties();
             p.load(in);
-            p.forEach((k, v) -> config.put(k.toString(), v));
+
+            p.forEach((k, v) ->
+                    config.put(k.toString(), v)
+            );
+
         } catch (IOException e) {
-            throw new IllegalStateException("Lecture de db.properties impossible", e);
+            throw new IllegalStateException(
+                    "Lecture de db.properties impossible", e
+            );
         }
-        return Persistence.createEntityManagerFactory("fixitPU", config);
+
+        return Persistence.createEntityManagerFactory(
+                "fixitPU", config
+        );
     }
 
-    /**Un EntityManager par opération**/
-    public static EntityManager em() { return EMF.createEntityManager(); }
+    /**
+     * Crée un EntityManager pour une opération.
+     */
+    public static EntityManager em() {
 
-    /**Exécute un traitement dans une transaction (commit, ou rollback en cas d'erreur)**/
+        if (!EMF.isOpen()) {
+            throw new IllegalStateException(
+                    "La fabrique JPA est fermée."
+            );
+        }
+
+        return EMF.createEntityManager();
+    }
+
+    /**
+     * Exécute une opération dans une transaction.
+     * Commit en cas de succès, rollback en cas d'erreur.
+     */
     public static <T> T tx(Function<EntityManager, T> work) {
+
+        if (work == null) {
+            throw new IllegalArgumentException(
+                    "Le traitement ne peut pas être null."
+            );
+        }
+
         EntityManager em = em();
-        EntityTransaction t = em.getTransaction();
+        EntityTransaction transaction = em.getTransaction();
+
+        RuntimeException erreur = null;
+
         try {
-            t.begin();
+            transaction.begin();
+
             T result = work.apply(em);
-            t.commit();
+
+            transaction.commit();
+
             return result;
+
         } catch (RuntimeException e) {
-            if (t.isActive()) t.rollback();
+
+            erreur = e;
+
+            if (transaction.isActive()) {
+                try {
+                    transaction.rollback();
+
+                } catch (RuntimeException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+            }
+
             throw e;
+
         } finally {
-            em.close();
+
+            try {
+                if (em.isOpen()) {
+                    em.close();
+                }
+
+            } catch (RuntimeException closeError) {
+
+                if (erreur != null) {
+                    erreur.addSuppressed(closeError);
+                } else {
+                    throw closeError;
+                }
+            }
         }
     }
 
-    public static void close() { if (EMF.isOpen()) EMF.close(); }
+    /**
+     * Ferme la fabrique JPA à l'arrêt de l'application.
+     */
+    public static void close() {
+
+        if (EMF.isOpen()) {
+            EMF.close();
+        }
+    }
 }

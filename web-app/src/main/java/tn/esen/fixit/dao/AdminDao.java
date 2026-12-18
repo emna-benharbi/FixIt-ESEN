@@ -3,8 +3,8 @@ package tn.esen.fixit.dao;
 
 import jakarta.persistence.EntityManager;
 import java.util.List;
-import tn.esen.fixit.model.Role;
-import tn.esen.fixit.model.Utilisateur;
+
+import tn.esen.fixit.model.*;
 import tn.esen.fixit.util.JpaUtil;
 
 public class AdminDao {
@@ -19,10 +19,57 @@ public class AdminDao {
         }
     }
 
-    /** Consulter les utilisateurs selon leur rôle. */
-    public List<Utilisateur> findByRole(Role role) {
+    /**
+     * Rechercher les utilisateurs selon leur nom et leur rôle.
+     * Les deux critères sont facultatifs.
+     */
+    public List<Utilisateur> rechercher(String nom, Role role) {
+
         try (EntityManager em = JpaUtil.em()) {
 
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT u FROM Utilisateur u WHERE 1=1"
+            );
+
+            if (nom != null && !nom.isBlank()) {
+                jpql.append(" AND LOWER(u.nom) LIKE LOWER(:nom)");
+            }
+
+            if (role != null) {
+                jpql.append(" AND TYPE(u) = :type");
+            }
+
+            jpql.append(" ORDER BY u.nom");
+
+            var query = em.createQuery(jpql.toString(), Utilisateur.class);
+
+            if (nom != null && !nom.isBlank()) {
+                query.setParameter("nom", "%" + nom.trim() + "%");
+            }
+
+            if (role != null) {
+                Class<? extends Utilisateur> type = switch (role) {
+                    case ADMIN -> Admin.class;
+                    case TECHNICIEN -> Technicien.class;
+                    case DEMANDEUR -> Demandeur.class;
+                };
+
+                query.setParameter("type", type);
+            }
+
+            return query.getResultList();
+        }
+    }
+
+    /** Consulter les utilisateurs selon leur rôle. */
+    public List<Utilisateur> findByRole(Role role) {
+        // 1. Vérifier le rôle
+        if (role == null) {
+            throw new IllegalArgumentException("Le rôle est obligatoire.");
+        }
+
+        // 2. Ouvrir l'EntityManager
+        try (EntityManager em = JpaUtil.em()) {
             String jpql = switch (role) {
                 case ADMIN -> "SELECT u FROM Admin u ORDER BY u.nom";
                 case TECHNICIEN -> "SELECT u FROM Technicien u ORDER BY u.nom";

@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 @DiscriminatorValue("TECHNICIEN")
 public class Technicien extends Utilisateur {
     @Enumerated(EnumType.STRING)
-    @Column(length = 20)
+    @Column(name = "specialite", length = 20)
     private TypeEquipement specialite;
 
     public Technicien() {}

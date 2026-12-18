@@ -5,3 +5,5 @@ target/
 
 # Identifiants locaux
 db.properties
+# Configuration locale SmartTomcat
+.smarttomcat/
