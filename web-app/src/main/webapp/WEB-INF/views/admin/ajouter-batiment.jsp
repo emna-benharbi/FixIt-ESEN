@@ -63,7 +63,7 @@
             <div class="add-building-body">
 
                 <form method="post"
-                      action="${pageContext.request.contextPath}/admin/batiments/ajouter"
+                      action="<c:url value='/admin/batiments/ajouter'/>"
                       novalidate>
 
                     <%-- Protection CSRF --%>
@@ -122,7 +122,7 @@
                     <%-- Boutons --%>
                     <div class="add-building-actions">
 
-                        <a href="${pageContext.request.contextPath}/admin/batiments"
+                        <a href="<c:url value='/admin/batiments'/>"
                            class="btn btn-secondary">
                             ← Retour à la liste
                         </a>

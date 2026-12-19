@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
@@ -11,8 +10,7 @@
 
     <title>Gestion des bâtiments - FixIt ESEN</title>
 
-    <link rel="stylesheet"
-          href="<c:out value='${pageContext.request.contextPath}'/>/assets/css/fixit-admin.css">
+    <link rel="stylesheet" href="<c:url value='/assets/css/fixit-admin.css'/>">
 </head>
 
 <body>

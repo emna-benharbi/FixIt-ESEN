@@ -173,14 +173,7 @@
                                 </td>
 
                                 <td>
-                                    <c:choose>
-                                        <c:when test="${utilisateur.role eq 'DEMANDEUR' and utilisateur.admin}">
-                                            DEMANDEUR &amp; ADMIN
-                                        </c:when>
-                                        <c:otherwise>
-                                            <c:out value="${utilisateur.role}"/>
-                                        </c:otherwise>
-                                    </c:choose>
+                                    <c:out value="${utilisateur.role}"/>
                                 </td>
 
                                 <td>
@@ -217,49 +210,74 @@
                                     <div class="equipements-actions">
 
                                         <!-- Activation / Désactivation -->
-                                        <form method="post"
-                                              action="<c:url value='/admin/utilisateurs/etat'/>">
+                                        <c:if test="${utilisateur.role ne 'ADMIN' or utilisateur.etat eq 'ACTIF'}">
 
-                                            <input type="hidden"
-                                                   name="csrfToken"
-                                                   value="<c:out value='${csrfToken}'/>">
+                                            <form method="post"
+                                                  action="<c:url value='/admin/utilisateurs/etat'/>">
 
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="<c:out value='${utilisateur.id}'/>">
+                                                <input type="hidden"
+                                                       name="csrfToken"
+                                                       value="<c:out value='${csrfToken}'/>">
 
-                                            <c:choose>
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="<c:out value='${utilisateur.id}'/>">
 
-                                                <c:when test="${utilisateur.etat eq 'ACTIF'}">
+                                                <c:choose>
 
-                                                    <input type="hidden"
-                                                           name="etat"
-                                                           value="INACTIF">
+                                                    <c:when test="${utilisateur.etat eq 'ACTIF'}">
 
-                                                    <button type="submit"
-                                                            class="btn btn-danger"
-                                                            onclick="return confirm('Désactiver ce compte ?');">
-                                                        Désactiver
-                                                    </button>
+                                                        <input type="hidden"
+                                                               name="etat"
+                                                               value="INACTIF">
 
-                                                </c:when>
+                                                        <button type="submit"
+                                                                class="btn btn-danger"
+                                                                onclick="return confirm('Désactiver ce compte ?');">
+                                                            Désactiver
+                                                        </button>
 
-                                                <c:otherwise>
+                                                    </c:when>
 
-                                                    <input type="hidden"
-                                                           name="etat"
-                                                           value="ACTIF">
+                                                    <c:otherwise>
 
-                                                    <button type="submit"
-                                                            class="btn btn-success">
-                                                        Activer
-                                                    </button>
+                                                        <input type="hidden"
+                                                               name="etat"
+                                                               value="ACTIF">
 
-                                                </c:otherwise>
+                                                        <button type="submit"
+                                                                class="btn btn-success">
+                                                            Activer
+                                                        </button>
 
-                                            </c:choose>
+                                                    </c:otherwise>
 
-                                        </form>
+                                                </c:choose>
+
+                                            </form>
+
+                                        </c:if>
+                                        <!-- Renvoyer l'invitation aux administrateurs inactifs -->
+                                        <c:if test="${utilisateur.role eq 'ADMIN' and utilisateur.etat eq 'INACTIF'}">
+
+                                            <form method="post"
+                                                  action="<c:url value='/admin/utilisateurs/renvoyer-invitation'/>">
+
+                                                <input type="hidden"
+                                                       name="csrfToken"
+                                                       value="<c:out value='${csrfToken}'/>">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="<c:out value='${utilisateur.id}'/>">
+
+                                                <button type="submit" class="btn btn-primary">
+                                                    Renvoyer l'invitation
+                                                </button>
+
+                                            </form>
+
+                                        </c:if>
 
                                     </div>
 

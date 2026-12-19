@@ -1,4 +1,3 @@
-
 package tn.esen.fixit.dao;
 
 import jakarta.persistence.EntityManager;
@@ -89,21 +88,5 @@ public class UtilisateurDao {
                     .getResultList();
         }
     }
-    /**
-     * Modifier l'accès à l'administration d'un utilisateur.
-     */
-    public void updateAdminAccess(Long id, boolean admin) {
-        JpaUtil.tx(em -> {
-            Utilisateur utilisateur = em.find(Utilisateur.class, id);
 
-            if (utilisateur == null) {
-                throw new IllegalArgumentException(
-                        "Utilisateur introuvable."
-                );
-            }
-
-            utilisateur.setAdmin(admin);
-            return null;
-        });
-    }
 }

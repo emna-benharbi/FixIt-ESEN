@@ -70,3 +70,17 @@ CREATE INDEX idx_ticket_equipement ON ticket(equipement_id);
 CREATE INDEX idx_ticket_statut     ON ticket(statut);
 CREATE INDEX idx_ticket_demandeur  ON ticket(demandeur_id);
 CREATE INDEX idx_ticket_technicien ON ticket(technicien_id);
+CREATE TABLE invitation_admin (
+    id BIGSERIAL PRIMARY KEY,
+
+    utilisateur_id BIGINT NOT NULL
+        REFERENCES utilisateur(id) ON DELETE CASCADE,
+
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+
+    date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    date_expiration TIMESTAMP NOT NULL,
+
+    date_utilisation TIMESTAMP
+);

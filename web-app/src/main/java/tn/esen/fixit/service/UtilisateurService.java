@@ -17,11 +17,20 @@ import tn.esen.fixit.model.Technicien;
 import tn.esen.fixit.model.TypeEquipement;
 import tn.esen.fixit.model.Utilisateur;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.time.LocalDateTime;
+
+import tn.esen.fixit.dao.InvitationAdminDao;
+import tn.esen.fixit.model.InvitationAdmin;
 public class UtilisateurService {
 
     private final UtilisateurDao utilisateurDao;
     private final AdminDao adminDao;
-
+    private final InvitationAdminDao invitationAdminDao;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile(
                     "^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$",
@@ -31,6 +40,7 @@ public class UtilisateurService {
     public UtilisateurService() {
         this.utilisateurDao = new UtilisateurDao();
         this.adminDao = new AdminDao();
+        this.invitationAdminDao = new InvitationAdminDao();
     }
 
     /**
@@ -307,18 +317,27 @@ public class UtilisateurService {
     }
 
 
-    /**
-     * Activer ou désactiver un compte.
-     */
     public void updateEtat(Long id, EtatUtilisateur etat) {
 
-        // Vérifier l'existence du compte
-        getById(id);
+        // Vérifier l'existence du compte.
+        Utilisateur utilisateur = getById(id);
 
         if (etat == null) {
             throw new ValidationException(
                     "etat",
                     "L'état du compte est obligatoire."
+            );
+        }
+
+        // Un administrateur inactif doit obligatoirement
+        // passer par le lien d'invitation.
+        if (utilisateur instanceof Admin
+                && utilisateur.getEtat() == EtatUtilisateur.INACTIF
+                && etat == EtatUtilisateur.ACTIF) {
+
+            throw new ValidationException(
+                    "etat",
+                    "Un administrateur inactif doit activer son compte avec son invitation."
             );
         }
 
@@ -374,35 +393,202 @@ public class UtilisateurService {
 
         return email;
     }
-    /**
-     * Accorder l'accès à l'administration à un demandeur.
-     */
-    public void accorderAccesAdmin(Long id) {
 
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException("Identifiant invalide.");
-        }
-
-        Utilisateur utilisateur = getById(id);
-
-        if (utilisateur.getRole() != Role.DEMANDEUR) {
-            throw new IllegalArgumentException(
-                    "Seuls les demandeurs peuvent recevoir cet accès."
-            );
-        }
-
-        if (utilisateur.isAdmin()) {
-            throw new IllegalArgumentException(
-                    "Cet utilisateur possède déjà l'accès administrateur."
-            );
-        }
-
-        utilisateurDao.updateAdminAccess(id, true);
-    }
     /**
      * Compter tous les utilisateurs.
      */
     public long count() {
         return adminDao.count();
+    }
+
+    /**
+     * Créer un compte administrateur inactif
+     * et générer son invitation.
+     *
+     * Retourne le token en clair pour permettre
+     * au service email d'envoyer le lien.
+     */
+    public String creerAdminAvecInvitation(String nom, String email) {
+
+        nom = validerNom(nom);
+        email = validerEmail(email);
+
+        if (utilisateurDao.findByEmail(email) != null) {
+            throw new ValidationException(
+                    "email",
+                    "Cette adresse email est déjà utilisée."
+            );
+        }
+
+        // Générer un token sécurisé de 256 bits.
+        byte[] aleatoire = new byte[32];
+        SECURE_RANDOM.nextBytes(aleatoire);
+
+        String token = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(aleatoire);
+
+        String tokenHash = calculerHashToken(token);
+
+        // Mot de passe provisoire aléatoire, jamais communiqué.
+        byte[] provisoire = new byte[32];
+        SECURE_RANDOM.nextBytes(provisoire);
+
+        String motDePasseProvisoire = Base64.getEncoder()
+                .encodeToString(provisoire);
+
+        Admin admin = new Admin();
+        admin.setNom(nom);
+        admin.setEmail(email);
+        admin.setMotDePasse(
+                BCrypt.hashpw(motDePasseProvisoire, BCrypt.gensalt(12))
+        );
+        admin.setEtat(EtatUtilisateur.INACTIF);
+
+        InvitationAdmin invitation = new InvitationAdmin();
+        invitation.setTokenHash(tokenHash);
+        LocalDateTime maintenant = LocalDateTime.now();
+
+        invitation.setDateCreation(maintenant);
+        invitation.setDateExpiration(maintenant.plusMinutes(20));
+
+        // Création atomique via le DAO.
+        invitationAdminDao.createAdminWithInvitation(
+                admin,
+                invitation
+        );
+
+        return token;
+    }
+
+    /**
+     * Définir le mot de passe et activer le compte
+     * après validation de l'invitation.
+     */
+    public boolean definirMotDePasseAvecInvitation(
+            String token,
+            String motDePasse,
+            String confirmation) {
+
+        if (token == null || token.length() != 43) {
+            return false;
+        }
+
+        if (motDePasse == null || motDePasse.isBlank()) {
+            throw new ValidationException(
+                    "motDePasse",
+                    "Le mot de passe est obligatoire."
+            );
+        }
+
+        if (motDePasse.length() < 8) {
+            throw new ValidationException(
+                    "motDePasse",
+                    "Le mot de passe doit contenir au moins 8 caractères."
+            );
+        }
+
+        if (motDePasse.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ValidationException(
+                    "motDePasse",
+                    "Le mot de passe dépasse la limite acceptée par BCrypt."
+            );
+        }
+
+        if (confirmation == null || !motDePasse.equals(confirmation)) {
+            throw new ValidationException(
+                    "confirmation",
+                    "Les mots de passe ne correspondent pas."
+            );
+        }
+
+        String tokenHash = calculerHashToken(token);
+
+        String hashMotDePasse = BCrypt.hashpw(
+                motDePasse,
+                BCrypt.gensalt(12)
+        );
+
+        return invitationAdminDao.activerCompteAvecInvitation(
+                tokenHash,
+                hashMotDePasse
+        );
+    }
+
+    /**
+     * Calculer le SHA-256 du token.
+     */
+    private String calculerHashToken(String token) {
+
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+            byte[] hash = digest.digest(
+                    token.getBytes(StandardCharsets.UTF_8)
+            );
+
+            return java.util.HexFormat.of().formatHex(hash);
+
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(
+                    "Impossible de calculer le hash du token.", e
+            );
+        }
+    }
+    public boolean invitationValide(String token) {
+
+        if (token == null || token.length() != 43) {
+            return false;
+        }
+
+        String tokenHash = calculerHashToken(token);
+
+        return invitationAdminDao.findValidByTokenHash(tokenHash) != null;
+    }
+    /**
+     * Générer et enregistrer une nouvelle invitation
+     * pour un administrateur inactif.
+     *
+     * Retourne le token en clair pour l'envoi par email.
+     */
+    public String renvoyerInvitationAdmin(Long utilisateurId) {
+
+        // Vérifier l'identifiant et récupérer l'utilisateur.
+        Utilisateur utilisateur = getById(utilisateurId);
+
+        // Vérifier qu'il s'agit d'un administrateur inactif.
+        if (!(utilisateur instanceof Admin)
+                || utilisateur.getEtat() != EtatUtilisateur.INACTIF) {
+            throw new ValidationException(
+                    "utilisateur",
+                    "Seul un administrateur inactif peut recevoir une invitation."
+            );
+        }
+
+        // Générer un nouveau token sécurisé de 256 bits.
+        byte[] aleatoire = new byte[32];
+        SECURE_RANDOM.nextBytes(aleatoire);
+
+        String token = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(aleatoire);
+
+        // Enregistrer uniquement le hash du token.
+        String tokenHash = calculerHashToken(token);
+
+        InvitationAdmin invitation = new InvitationAdmin();
+        invitation.setTokenHash(tokenHash);
+
+        LocalDateTime maintenant = LocalDateTime.now();
+        invitation.setDateCreation(maintenant);
+        invitation.setDateExpiration(maintenant.plusMinutes(20));
+
+        // Remplacer les anciennes invitations dans une transaction.
+        invitationAdminDao.remplacerInvitation(
+                utilisateurId,
+                invitation
+        );
+
+        return token;
     }
 }

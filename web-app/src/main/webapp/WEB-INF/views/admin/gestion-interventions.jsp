@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
@@ -12,7 +11,7 @@
     <title>Gestion des interventions - FixIt ESEN</title>
 
     <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/assets/css/fixit-admin.css">
+          href="<c:url value='/assets/css/fixit-admin.css'/>">
 </head>
 
 <body class="inter" style="background: #f5f7fb">
@@ -163,7 +162,8 @@
     <!-- Retour aux tickets -->
     <c:url var="ticketsUrl" value="/admin/tickets"/>
 
-    <a href="${ticketsUrl}" class="interventions-back-button">
+    <a href="<c:out value='${ticketsUrl}'/>"
+       class="interventions-back-button">
         ← Retour aux tickets
     </a>
 

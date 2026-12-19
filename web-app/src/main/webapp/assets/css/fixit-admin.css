@@ -155,7 +155,13 @@ body {
     font-size: 13px;
     margin-bottom: 18px;
 }
-
+ .error-message {
+     display: block;
+     color: #dc2626;
+     font-size: 13px;
+     margin-top: 6px;
+     font-weight: 500;
+ }
 /* 7. Cartes */
 .content-card {
     background-color: var(--white);
@@ -613,167 +619,6 @@ body {
 }
 
 
-/* =====================================
-   PAGE ATTRIBUTION DES DROITS ADMIN
-===================================== */
-
-.page-attribution {
-    min-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-    box-sizing: border-box;
-}
-
-/* Fil d'Ariane */
-.page-attribution .breadcrumb {
-    width: 100%;
-    max-width: 580px;
-    margin-bottom: 15px;
-    color: #eaf1fa;
-    font-size: 14px;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.35);
-}
-
-/* Titre principal */
-.page-attribution .page-title {
-    width: 100%;
-    max-width: 580px;
-    color: #001a95;
-    font-size: 29px;
-    font-weight: 700;
-    text-align: center;
-    margin-bottom: 25px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-}
-
-/* Carte du formulaire */
-.page-attribution .content-card {
-    width: 100%;
-    max-width: 580px;
-    background: rgba(255, 255, 255, 0.91);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.7);
-    border-radius: 20px;
-    box-shadow: 0 15px 45px rgba(0,0,0,0.20);
-    overflow: hidden;
-    margin: 0 auto;
-}
-
-/* En-tête de la carte */
-.page-attribution .card-header {
-    background: rgba(240, 245, 252, 0.9);
-    padding: 22px 28px;
-    border-bottom: 1px solid #e4eaf2;
-}
-
-.page-attribution .card-title {
-    color: #17365d;
-    font-size: 21px;
-    font-weight: 700;
-    margin: 0;
-}
-
-/* Contenu */
-.page-attribution .card-body {
-    padding: 30px;
-}
-
-.page-attribution .card-body > p {
-    color: #58677c;
-    font-size: 15px;
-    line-height: 1.7;
-    margin-bottom: 25px;
-}
-
-/* Champ email */
-.page-attribution .form-group label {
-    display: block;
-    color: #243b53;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-.page-attribution .form-control {
-    width: 100%;
-    height: 48px;
-    padding: 0 15px;
-    border: 1px solid #ccd6e2;
-    border-radius: 10px;
-    background: #ffffff;
-    font-size: 15px;
-    box-sizing: border-box;
-    transition: 0.25s ease;
-}
-
-.page-attribution .form-control:focus {
-    outline: none;
-    border-color: #2874c6;
-    box-shadow: 0 0 0 4px rgba(40,116,198,0.12);
-}
-
-/* Boutons */
-.page-attribution .equipements-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.page-attribution .btn {
-    min-height: 45px;
-    padding: 11px 20px;
-    border-radius: 10px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: 0.25s ease;
-}
-
-.page-attribution .btn-accent {
-    background: #f1c40f;
-    color: #17365d;
-    border: none;
-}
-
-.page-attribution .btn-accent:hover {
-    background: #d4a90a;
-    color: #17365d;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(212, 169, 10, 0.3);
-}
-
-.page-attribution .btn-secondary {
-    background: #edf1f6;
-    color: #40536a;
-    border: 1px solid #d9e1eb;
-}
-
-.page-attribution .btn-secondary:hover {
-    background: #dfe7f0;
-}
-
-/* Responsive */
-@media (max-width: 600px) {
-    .page-attribution {
-        padding: 25px 15px;
-    }
-
-    .page-attribution .card-body {
-        padding: 22px;
-    }
-
-    .page-attribution .equipements-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .page-attribution .btn {
-        text-align: center;
-    }
-}
 
 /* Dashboard uniquement */
 
@@ -873,7 +718,7 @@ body.dashboard-page {
 }
 
 .dashboard-page .sidebar-bottom {
-    margin-top: auto;
+    margin-top: 20px;
     padding-top: 25px;
     border-top: 1px solid rgba(255,255,255,0.15);
 }
@@ -1642,5 +1487,249 @@ body.dashboard-page {
 
     .intervention-status-container {
         justify-content: flex-start;
+    }
+}
+
+/* ================================
+   Création d'un compte administrateur
+================================ */
+
+.admin-create-container {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.admin-create-card {
+    width: 100%;
+    max-width: 550px;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.admin-create-card h1 {
+    margin-bottom: 12px;
+    color: #263449;
+    font-size: 25px;
+}
+
+.admin-create-description {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.admin-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-create-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-create-field label {
+    color: #344054;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.admin-create-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-create-field input:focus {
+    border-color: #3976c5;
+    box-shadow: 0 0 0 3px rgba(57, 118, 197, 0.12);
+}
+
+.admin-create-submit {
+    width: 100%;
+    padding: 13px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 8px;
+    background: #2864a8;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.admin-create-submit:hover {
+    background: #1d4f89;
+}
+
+.admin-create-back {
+    display: inline-block;
+    margin-top: 24px;
+    color: #2864a8;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.admin-create-back:hover {
+    text-decoration: underline;
+}
+
+.admin-create-error {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background: #fff1f0;
+    color: #c0392b;
+    border: 1px solid #f5c2c0;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   DASHBOARD - FIXIT ESEN
+===================================== */
+
+.dashboard-page .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background: #f7f8fc;
+}
+
+/* En-tête */
+.dashboard-header {
+    margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+    color: #292451;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.dashboard-header p {
+    color: #7b8193;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* Cartes KPI */
+.dashboard-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #e9eaf2;
+    box-shadow: 0 4px 15px rgba(41, 36, 81, 0.05);
+    min-width: 0;
+}
+
+.kpi-card h3 {
+    color: #777d90;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 15px;
+}
+
+.kpi-value {
+    color: #292451;
+    font-size: 29px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .dashboard-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-page .main-content {
+        padding: 20px 15px;
+    }
+
+    .dashboard-kpis {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 23px;
+    }
+}
+
+/* =====================================
+   GRAPHIQUES DU DASHBOARD
+===================================== */
+
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.chart-card {
+    background: #ffffff;
+    border: 1px solid #e9eaf2;
+    border-radius: 16px;
+    padding: 24px;
+    min-width: 0;
+    box-shadow: 0 4px 15px rgba(41, 36, 81, 0.05);
+    position: relative;
+    min-height: 350px;
+}
+
+.chart-card h3 {
+    color: #292451;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 22px;
+}
+
+/* Taille et lisibilité des graphiques */
+.chart-card canvas {
+    width: 100% !important;
+    max-height: 300px;
+}
+
+/* Graphiques sur une seule colonne */
+@media (max-width: 900px) {
+    .dashboard-charts {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .chart-card {
+        padding: 18px;
+    }
+
+    .chart-card h3 {
+        font-size: 15px;
     }
 }

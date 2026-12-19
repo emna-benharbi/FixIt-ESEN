@@ -1,4 +1,3 @@
-
 package tn.esen.fixit.util;
 
 import jakarta.persistence.EntityManager;

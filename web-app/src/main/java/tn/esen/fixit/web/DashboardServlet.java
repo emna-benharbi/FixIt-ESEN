@@ -6,13 +6,23 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import java.util.UUID;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import tn.esen.fixit.service.StatistiqueService;
+
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet("/admin/dashboard/*")
 public class DashboardServlet extends HttpServlet {
-    private static final String CSRF_SESSION_KEY = "csrfTokenUtilisateurs";
+
+    private final StatistiqueService statistiqueService =
+            new StatistiqueService();
+
+    private final ObjectMapper objectMapper =
+            new ObjectMapper();
+
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
@@ -20,42 +30,118 @@ public class DashboardServlet extends HttpServlet {
 
         String path = request.getPathInfo();
 
-        // Afficher le formulaire d'attribution des droits ADMIN
-        if ("/attribuer-droits".equals(path)) {
-
-            preparerTokenCsrf(request);
-
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/attribuer-droits-admin.jsp"
-            ).forward(request, response);
-
+        if (path != null && !"/".equals(path)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
-        // Afficher le dashboard
-        if (path == null || "/".equals(path)) {
+        // ==============================
+        // TICKETS
+        // ==============================
 
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/dashboard.jsp"
-            ).forward(request, response);
+        request.setAttribute("totalTickets",
+                statistiqueService.getTotalTickets());
 
-            return;
-        }
+        request.setAttribute("ticketsEnRetard",
+                statistiqueService.getTicketsEnRetard());
 
-        response.sendError(HttpServletResponse.SC_NOT_FOUND);
-    }
-    private void preparerTokenCsrf(HttpServletRequest request) {
+        List<Object[]> ticketsParStatut =
+                statistiqueService.getTicketsParStatut();
 
-        HttpSession session = request.getSession();
+        request.setAttribute("ticketsParStatut", ticketsParStatut);
 
-        String csrfToken = (String) session.getAttribute(CSRF_SESSION_KEY);
+        List<Object[]> ticketsParPriorite =
+                statistiqueService.getTicketsParPriorite();
 
-        if (csrfToken == null) {
-            csrfToken = UUID.randomUUID().toString();
+        request.setAttribute("ticketsParPriorite", ticketsParPriorite);
 
-            session.setAttribute(CSRF_SESSION_KEY, csrfToken);
-        }
+        // ==============================
+        // ÉQUIPEMENTS
+        // ==============================
 
-        request.setAttribute("csrfToken", csrfToken);
+        List<Object[]> equipementsParStatut =
+                statistiqueService.getEquipementsParStatut();
+
+        request.setAttribute("equipementsParStatut", equipementsParStatut);
+
+        List<Object[]> top5Equipements =
+                statistiqueService.getTop5Equipements();
+
+        request.setAttribute("top5Equipements", top5Equipements);
+
+        // ==============================
+        // BÂTIMENTS
+        // ==============================
+
+        List<Object[]> top5Batiments =
+                statistiqueService.getTop5Batiments();
+
+        request.setAttribute("top5Batiments", top5Batiments);
+
+        // ==============================
+        // TECHNICIENS
+        // ==============================
+
+        List<Object[]> chargeTravailTechniciens =
+                statistiqueService.getChargeTravailTechniciens();
+
+        request.setAttribute(
+                "chargeTravailTechniciens",
+                chargeTravailTechniciens
+        );
+
+        // ==============================
+        // PERFORMANCE
+        // ==============================
+
+        request.setAttribute("tauxRespectSLA",
+                statistiqueService.getTauxRespectSLA());
+
+        request.setAttribute("dureeMoyenneResolution",
+                statistiqueService.getDureeMoyenneResolutionFormatee());
+
+        // ==============================
+        // INTERVENTIONS
+        // ==============================
+
+        request.setAttribute("totalInterventions",
+                statistiqueService.getTotalInterventions());
+
+        request.setAttribute("interventionsTerminees",
+                statistiqueService.getInterventionsTerminees());
+
+        request.setAttribute("interventionsEnCours",
+                statistiqueService.getInterventionsEnCours());
+
+        // ==============================
+        // CONVERSION DES STATISTIQUES EN JSON
+        // POUR CHART.JS
+        // ==============================
+
+        request.setAttribute("ticketsParStatutJson",
+                objectMapper.writeValueAsString(ticketsParStatut));
+
+        request.setAttribute("ticketsParPrioriteJson",
+                objectMapper.writeValueAsString(ticketsParPriorite));
+
+        request.setAttribute("equipementsParStatutJson",
+                objectMapper.writeValueAsString(equipementsParStatut));
+
+        request.setAttribute("top5EquipementsJson",
+                objectMapper.writeValueAsString(top5Equipements));
+
+        request.setAttribute("top5BatimentsJson",
+                objectMapper.writeValueAsString(top5Batiments));
+
+        request.setAttribute("chargeTravailTechniciensJson",
+                objectMapper.writeValueAsString(chargeTravailTechniciens));
+
+        // ==============================
+        // AFFICHAGE DU DASHBOARD
+        // ==============================
+
+        request.getRequestDispatcher(
+                "/WEB-INF/views/admin/dashboard.jsp"
+        ).forward(request, response);
     }
 }

@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpSession;
 import tn.esen.fixit.model.Batiment;
 import tn.esen.fixit.service.BatimentService;
 import tn.esen.fixit.service.SalleService;
+import tn.esen.fixit.service.ValidationException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -78,43 +79,51 @@ public class AjouterSalleServlet extends HttpServlet {
         // Token à usage unique
         session.removeAttribute("csrfTokenAjouterSalle");
 
-        // Récupération des données
+        // Récupération des paramètres
         String batimentIdParam = request.getParameter("batimentId");
         String numero = request.getParameter("numero");
         String etageParam = request.getParameter("etage");
 
-        // Conserver les valeurs saisies
+        // Conservation des valeurs saisies
         request.setAttribute("numero", numero);
         request.setAttribute("batimentId", batimentIdParam);
         request.setAttribute("etage", etageParam);
 
         try {
 
-            // Vérification du bâtiment
-            if (batimentIdParam == null || batimentIdParam.isBlank()) {
-                request.setAttribute(
-                        "erreurBatimentId",
-                        "Veuillez sélectionner un bâtiment."
-                );
-                reafficherFormulaire(request, response);
-                return;
+            // Conversion des paramètres numériques
+            // Les validations métier sont effectuées dans le Service.
+
+            Long batimentId = null;
+            Integer etage = null;
+
+            if (batimentIdParam != null && !batimentIdParam.isBlank()) {
+                try {
+                    batimentId = Long.parseLong(batimentIdParam);
+                } catch (NumberFormatException e) {
+                    request.setAttribute(
+                            "erreurBatimentId",
+                            "Veuillez sélectionner un bâtiment valide."
+                    );
+                    reafficherFormulaire(request, response);
+                    return;
+                }
             }
 
-            Long batimentId = Long.parseLong(batimentIdParam);
-
-            // Vérification de l'étage
-            if (etageParam == null || etageParam.isBlank()) {
-                request.setAttribute(
-                        "erreurEtage",
-                        "Veuillez saisir l'étage."
-                );
-                reafficherFormulaire(request, response);
-                return;
+            if (etageParam != null && !etageParam.isBlank()) {
+                try {
+                    etage = Integer.parseInt(etageParam);
+                } catch (NumberFormatException e) {
+                    request.setAttribute(
+                            "erreurEtage",
+                            "Veuillez saisir un étage valide."
+                    );
+                    reafficherFormulaire(request, response);
+                    return;
+                }
             }
 
-            int etage = Integer.parseInt(etageParam);
-
-            // Création via le Service
+            // Appel du Service
             salleService.create(batimentId, numero, etage);
 
             // Message de succès
@@ -123,67 +132,38 @@ public class AjouterSalleServlet extends HttpServlet {
                     "La salle a été ajoutée avec succès."
             );
 
-            // PRG
+            // PRG : redirection après POST
             response.sendRedirect(
-                    request.getContextPath() + "/admin/salles"
+                    response.encodeRedirectURL(
+                            request.getContextPath() + "/admin/salles"
+                    )
             );
 
-        } catch (NumberFormatException e) {
+        } catch (ValidationException e) {
 
-            // Identifier le champ numérique invalide
-            if (batimentIdParam == null || batimentIdParam.isBlank()) {
-                request.setAttribute(
-                        "erreurBatimentId",
-                        "Veuillez sélectionner un bâtiment valide."
-                );
+            // Afficher l'erreur correspondant au champ
+            String champ = e.getChamp();
+
+            if ("batimentId".equals(champ)) {
+                request.setAttribute("erreurBatimentId", e.getMessage());
+
+            } else if ("numero".equals(champ)) {
+                request.setAttribute("erreurNumero", e.getMessage());
+
+            } else if ("etage".equals(champ)) {
+                request.setAttribute("erreurEtage", e.getMessage());
+
             } else {
-                request.setAttribute(
-                        "erreurEtage",
-                        "Veuillez saisir un étage valide."
-                );
+                request.setAttribute("erreur", e.getMessage());
             }
 
             reafficherFormulaire(request, response);
 
-        } catch (IllegalArgumentException e) {
-
-        String message = e.getMessage();
-
-        if (message != null) {
-            String messageMinuscule = message.toLowerCase();
-
-            // Vérifier le numéro en premier
-            if (messageMinuscule.contains("numéro")
-                    || messageMinuscule.contains("numero")) {
-
-                request.setAttribute("erreurNumero", message);
-
-            } else if (messageMinuscule.contains("bâtiment")
-                    || messageMinuscule.contains("batiment")) {
-
-                request.setAttribute("erreurBatimentId", message);
-
-            } else if (messageMinuscule.contains("étage")
-                    || messageMinuscule.contains("etage")) {
-
-                request.setAttribute("erreurEtage", message);
-
-            } else {
-                request.setAttribute("erreur", message);
-            }
-
-        } else {
-            request.setAttribute(
-                    "erreur",
-                    "Les informations saisies sont invalides."
-            );
-        }
-
-        reafficherFormulaire(request, response);
-    }catch (RuntimeException e) {
+        } catch (RuntimeException e) {
 
             getServletContext().log(
-                    "Erreur lors de l'ajout d'une salle.", e
+                    "Erreur lors de l'ajout d'une salle.",
+                    e
             );
 
             request.setAttribute(
@@ -201,6 +181,7 @@ public class AjouterSalleServlet extends HttpServlet {
             throws ServletException, IOException {
 
         try {
+
             List<Batiment> batiments = batimentService.findAll();
 
             request.setAttribute("batiments", batiments);
@@ -220,7 +201,8 @@ public class AjouterSalleServlet extends HttpServlet {
         } catch (RuntimeException e) {
 
             getServletContext().log(
-                    "Erreur lors du chargement du formulaire salle.", e
+                    "Erreur lors du chargement du formulaire salle.",
+                    e
             );
 
             if (!response.isCommitted()) {
@@ -236,8 +218,6 @@ public class AjouterSalleServlet extends HttpServlet {
     private void reafficherFormulaire(HttpServletRequest request,
                                       HttpServletResponse response)
             throws ServletException, IOException {
-
-        request.removeAttribute("erreur");
 
         afficherFormulaire(request, response);
     }

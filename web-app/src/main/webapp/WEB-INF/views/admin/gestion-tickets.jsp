@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
@@ -239,14 +238,41 @@
                                 </span>
 
                                 <div class="ticket-actions">
+                                    <c:if test="${ticket.statut == 'RESOLU'}">
 
-                                    <button type="button"
-                                            class="ticket-btn ticket-btn-accent btn-ouvrir-modal"
-                                            data-ticket-id="<c:out value='${ticket.id}'/>"
-                                            data-ticket-titre="<c:out value='${ticket.titre}'/>"
-                                            data-type-equipement="<c:out value='${ticket.equipement.type}'/>">
-                                        Affecter technicien
-                                    </button>
+                                        <form action="<c:url value='/admin/tickets'/>"
+                                              method="post">
+
+                                            <input type="hidden"
+                                                   name="csrfToken"
+                                                   value="<c:out value='${csrfToken}'/>">
+
+                                            <input type="hidden"
+                                                   name="action"
+                                                   value="cloturer">
+
+                                            <input type="hidden"
+                                                   name="ticketId"
+                                                   value="<c:out value='${ticket.id}'/>">
+
+                                            <button type="submit"
+                                                    class="ticket-btn btn-danger"
+                                                    onclick="return confirm('Voulez-vous vraiment clôturer ce ticket ?');">
+                                                Clôturer
+                                            </button>
+
+                                        </form>
+
+                                    </c:if>
+                                    <c:if test="${ticket.statut == 'OUVERT' || ticket.statut == 'EN_COURS'}">
+                                        <button type="button"
+                                                class="ticket-btn ticket-btn-accent btn-ouvrir-modal"
+                                                data-ticket-id="<c:out value='${ticket.id}'/>"
+                                                data-ticket-titre="<c:out value='${ticket.titre}'/>"
+                                                data-type-equipement="<c:out value='${ticket.equipement.type}'/>">
+                                            Affecter technicien
+                                        </button>
+                                    </c:if>
 
                                     <c:url var="interventionsUrl"
                                            value="/admin/interventions">
@@ -254,7 +280,7 @@
                                                  value="${ticket.id}"/>
                                     </c:url>
 
-                                    <a href="${interventionsUrl}"
+                                    <a href="<c:out value='${interventionsUrl}'/>"
                                        class="ticket-btn ticket-btn-secondary">
                                         Voir interventions
                                     </a>

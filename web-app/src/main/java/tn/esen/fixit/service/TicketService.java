@@ -1,3 +1,4 @@
+
 package tn.esen.fixit.service;
 
 import java.util.List;
@@ -34,7 +35,8 @@ public class TicketService {
         Ticket ticket = ticketDao.find(id);
 
         if (ticket == null) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "id",
                     "Ticket introuvable."
             );
         }
@@ -75,6 +77,7 @@ public class TicketService {
 
         return ticketDao.countByPriorite(priorite);
     }
+
     // Affecter un technicien à un ticket
     public void affecterTechnicien(Long ticketId, Long technicienId) {
 
@@ -85,21 +88,36 @@ public class TicketService {
         Ticket ticket = ticketDao.find(ticketId);
 
         if (ticket == null) {
-            throw new IllegalArgumentException("Ticket introuvable.");
+            throw new ValidationException(
+                    "ticketId",
+                    "Ticket introuvable."
+            );
+        }
+
+        // Vérifier que le ticket est ouvert
+        if (ticket.getStatut() != StatutTicket.OUVERT) {
+            throw new ValidationException(
+                    "statut",
+                    "Seuls les tickets ouverts peuvent être affectés à un technicien."
+            );
         }
 
         // Récupérer l'utilisateur
         Utilisateur utilisateur = utilisateurDao.find(technicienId);
 
         if (!(utilisateur instanceof Technicien)) {
-            throw new IllegalArgumentException("Technicien invalide.");
+            throw new ValidationException(
+                    "technicienId",
+                    "Technicien invalide."
+            );
         }
 
         Technicien technicien = (Technicien) utilisateur;
 
         // Vérifier que le technicien est actif
         if (technicien.getEtat() != EtatUtilisateur.ACTIF) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "technicienId",
                     "Ce technicien n'est pas actif."
             );
         }
@@ -109,7 +127,8 @@ public class TicketService {
                 || ticket.getEquipement().getType() == null
                 || technicien.getSpecialite() != ticket.getEquipement().getType()) {
 
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "technicienId",
                     "La spécialité du technicien ne correspond pas à l'équipement."
             );
         }
@@ -118,6 +137,28 @@ public class TicketService {
         ticket.setTechnicien(technicien);
         ticketDao.update(ticket);
     }
+
+    // Clôturer un ticket déjà résolu
+    public void cloturerTicket(Long ticketId) {
+
+        // Vérifier l'identifiant et récupérer le ticket
+        Ticket ticket = getById(ticketId);
+
+        // Vérifier que le ticket est bien résolu
+        if (ticket.getStatut() != StatutTicket.RESOLU) {
+            throw new ValidationException(
+                    "statut",
+                    "Seuls les tickets résolus peuvent être clôturés."
+            );
+        }
+
+        // Changer le statut
+        ticket.setStatut(StatutTicket.CLOTURE);
+
+        // Enregistrer la modification
+        ticketDao.update(ticket);
+    }
+
     // Vérifier l'identifiant
     private void verifierId(Long id) {
         if (id == null || id <= 0) {

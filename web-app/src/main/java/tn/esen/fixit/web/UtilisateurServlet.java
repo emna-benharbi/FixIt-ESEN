@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.UUID;
 
+import tn.esen.fixit.model.Utilisateur;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -16,6 +17,9 @@ import tn.esen.fixit.model.EtatUtilisateur;
 import tn.esen.fixit.model.Role;
 import tn.esen.fixit.service.UtilisateurService;
 
+import tn.esen.fixit.service.EmailService;
+import tn.esen.fixit.service.ValidationException;
+
 @WebServlet("/admin/utilisateurs/*")
 public class UtilisateurServlet extends HttpServlet {
 
@@ -24,9 +28,12 @@ public class UtilisateurServlet extends HttpServlet {
     private static final String CSRF_SESSION_KEY =
             "csrfTokenUtilisateurs";
 
+    private EmailService emailService;
+
     @Override
     public void init() throws ServletException {
         utilisateurService = new UtilisateurService();
+        emailService = new EmailService();
     }
 
     // =========================
@@ -40,6 +47,15 @@ public class UtilisateurServlet extends HttpServlet {
 
         String path = request.getPathInfo();
 
+        if ("/creer-admin".equals(path)) {
+            preparerTokenCsrf(request);
+
+            request.getRequestDispatcher(
+                    "/WEB-INF/views/admin/creer-admin.jsp"
+            ).forward(request, response);
+
+            return;
+        }
         // Afficher la liste des utilisateurs
         if (path != null && !path.equals("/")) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -165,116 +181,18 @@ public class UtilisateurServlet extends HttpServlet {
 
         String path = request.getPathInfo();
 
-        // =========================================
-        // VÉRIFIER UN UTILISATEUR POUR L'ACCÈS ADMIN
-        // =========================================
-
-        if ("/verifier".equals(path)) {
-
-            try {
-                String email = request.getParameter("email");
-
-                if (email == null || email.isBlank()) {
-                    throw new IllegalArgumentException("Email obligatoire.");
-                }
-
-                var utilisateur = utilisateurService.getByEmail(email.trim());
-
-                if (utilisateur == null
-                        || utilisateur.getRole() != Role.DEMANDEUR
-                        || utilisateur.isAdmin()) {
-
-                    request.setAttribute(
-                            "erreur",
-                            "Compte introuvable, non éligible ou déjà administrateur."
-                    );
-
-                } else {
-                    request.setAttribute("utilisateur", utilisateur);
-                }
-
-                request.setAttribute("csrfToken", tokenSession);
-
-                request.getRequestDispatcher(
-                        "/WEB-INF/views/admin/attribuer-acces-resultat.jsp"
-                ).forward(request, response);
-
-            } catch (IllegalArgumentException e) {
-
-                response.sendError(
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "Adresse email invalide."
-                );
-
-            } catch (RuntimeException e) {
-
-                getServletContext().log(
-                        "Erreur lors de la vérification du compte.",
-                        e
-                );
-
-                response.sendError(
-                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR
-                );
-            }
-
+        if ("/creer-admin".equals(path)) {
+            traiterCreationAdmin(request, response);
             return;
         }
-
-// =========================================
-// ATTRIBUER L'ACCÈS ADMIN
-// =========================================
-
-
-        if ("/attribuer".equals(path)) {
-
-            String messageErreur = null;
-            String messageSucces = null;
-
-            try {
-
-                Long id = lireId(request.getParameter("id"));
-
-                utilisateurService.accorderAccesAdmin(id);
-
-                messageSucces = "L'accès administrateur a été accordé avec succès.";
-
-            } catch (IllegalArgumentException e) {
-
-                messageErreur = e.getMessage();
-
-            } catch (RuntimeException e) {
-
-                getServletContext().log(
-                        "Erreur lors de l'attribution de l'accès administrateur.",
-                        e
-                );
-
-                messageErreur = "Une erreur est survenue. Veuillez réessayer.";
-            }
-
-            request.setAttribute("succes", messageSucces);
-            request.setAttribute("erreur", messageErreur);
-
-            request.setAttribute("csrfToken", tokenSession);
-
-            request.getRequestDispatcher(
-                    "/WEB-INF/views/admin/attribuer-acces-resultat.jsp"
-            ).forward(request, response);
-
+        if ("/renvoyer-invitation".equals(path)) {
+            traiterRenvoiInvitation(request, response);
             return;
         }
-
-
-        // =========================================
-        // ACTIVER / DÉSACTIVER UN UTILISATEUR
-        // =========================================
-
         if (!"/etat".equals(path)) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-
         try {
 
             Long id = lireId(request.getParameter("id"));
@@ -317,6 +235,83 @@ public class UtilisateurServlet extends HttpServlet {
         );
     }
 
+    private void traiterCreationAdmin(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) throws ServletException, IOException {
+
+        HttpSession session = request.getSession(false);
+
+        String nom = request.getParameter("nom");
+        String email = request.getParameter("email");
+
+        try {
+            String token = utilisateurService.creerAdminAvecInvitation(
+                    nom,
+                    email
+            );
+
+            emailService.envoyerInvitationAdmin(email, token);
+
+            session.setAttribute(
+                    "succesUtilisateurs",
+                    "Le compte administrateur a été créé. "
+                            + "Un email d'invitation a été envoyé."
+            );
+
+            response.sendRedirect(
+                    request.getContextPath() + "/admin/utilisateurs"
+            );
+
+        } catch (ValidationException e) {
+
+            request.setAttribute("erreur", e.getMessage());
+            request.setAttribute("champErreur", e.getChamp());
+            request.setAttribute("nomSaisi", nom);
+            request.setAttribute("emailSaisi", email);
+
+            preparerTokenCsrf(request);
+
+            request.getRequestDispatcher(
+                    "/WEB-INF/views/admin/creer-admin.jsp"
+            ).forward(request, response);
+
+        } catch (IllegalStateException e) {
+
+            getServletContext().log(
+                    "Erreur lors de l'envoi de l'invitation administrateur.",
+                    e
+            );
+
+            session.setAttribute(
+                    "erreurUtilisateurs",
+                    "Le compte a peut-être été créé, mais l'email "
+                            + "d'invitation n'a pas pu être envoyé. "
+                            + "Ne recommencez pas la création : contactez "
+                            + "l'administrateur pour renvoyer l'invitation."
+            );
+
+            response.sendRedirect(
+                    request.getContextPath() + "/admin/utilisateurs"
+            );
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Erreur lors de la création du compte administrateur.",
+                    e
+            );
+
+            session.setAttribute(
+                    "erreurUtilisateurs",
+                    "Une erreur est survenue lors de la création du compte."
+            );
+
+            response.sendRedirect(
+                    request.getContextPath() + "/admin/utilisateurs"
+            );
+        }
+    }
     // =========================
     // Préparation du token CSRF
     // =========================
@@ -391,5 +386,67 @@ public class UtilisateurServlet extends HttpServlet {
                     "État invalide."
             );
         }
+    }
+
+    private void traiterRenvoiInvitation(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+            Long id = lireId(request.getParameter("id"));
+
+            // Générer et enregistrer une nouvelle invitation.
+            String token = utilisateurService.renvoyerInvitationAdmin(id);
+
+            // Récupérer l'adresse email via le Service.
+            Utilisateur utilisateur = utilisateurService.getById(id);
+
+            // Envoyer la nouvelle invitation.
+            emailService.envoyerInvitationAdmin(
+                    utilisateur.getEmail(),
+                    token
+            );
+
+            request.getSession().setAttribute(
+                    "succesUtilisateurs",
+                    "Une nouvelle invitation a été envoyée avec succès."
+            );
+
+        } catch (ValidationException e) {
+
+            request.getSession().setAttribute(
+                    "erreurUtilisateurs",
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            getServletContext().log(
+                    "Échec du renvoi de l'invitation administrateur.",
+                    e
+            );
+
+            request.getSession().setAttribute(
+                    "erreurUtilisateurs",
+                    "L'invitation n'a pas pu être envoyée. Vous pouvez réessayer."
+            );
+
+        } catch (RuntimeException e) {
+
+            getServletContext().log(
+                    "Erreur lors du renvoi de l'invitation.",
+                    e
+            );
+
+            request.getSession().setAttribute(
+                    "erreurUtilisateurs",
+                    "Une erreur est survenue lors du renvoi de l'invitation."
+            );
+        }
+
+        response.sendRedirect(
+                request.getContextPath() + "/admin/utilisateurs"
+        );
     }
 }

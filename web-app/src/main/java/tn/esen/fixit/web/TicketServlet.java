@@ -1,3 +1,4 @@
+
 package tn.esen.fixit.web;
 
 import jakarta.servlet.ServletException;
@@ -6,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.io.IOException;
@@ -147,7 +149,9 @@ public class TicketServlet extends HttpServlet {
             return;
         }
 
-        String tokenSession = (String) session.getAttribute("csrfTokenTickets");
+        String tokenSession =
+                (String) session.getAttribute("csrfTokenTickets");
+
         String tokenFormulaire = request.getParameter("csrfToken");
 
         if (tokenSession == null || tokenFormulaire == null
@@ -155,35 +159,64 @@ public class TicketServlet extends HttpServlet {
                 tokenSession.getBytes(StandardCharsets.UTF_8),
                 tokenFormulaire.getBytes(StandardCharsets.UTF_8))) {
 
-            response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                    "Requête invalide. Veuillez réessayer.");
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Requête invalide. Veuillez réessayer."
+            );
             return;
         }
 
-        // 2. Vérifier l'action demandée
+        // 2. Récupérer l'action demandée
         String action = request.getParameter("action");
 
-        if (!"affecter".equals(action)) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "Action invalide.");
-            return;
-        }
-
         try {
-            // 3. Récupérer les identifiants
-            Long ticketId = Long.valueOf(request.getParameter("ticketId"));
-            Long technicienId = Long.valueOf(request.getParameter("technicienId"));
 
-            // 4. Affecter via le Service
-            ticketService.affecterTechnicien(ticketId, technicienId);
+            if ("affecter".equals(action)) {
 
-            session.setAttribute("succesTickets",
-                    "Technicien affecté avec succès.");
+                // Récupérer les identifiants
+                Long ticketId =
+                        Long.valueOf(request.getParameter("ticketId"));
+
+                Long technicienId =
+                        Long.valueOf(request.getParameter("technicienId"));
+
+                // Affecter via le Service
+                ticketService.affecterTechnicien(ticketId, technicienId);
+
+                session.setAttribute(
+                        "succesTickets",
+                        "Technicien affecté avec succès."
+                );
+
+            } else if ("cloturer".equals(action)) {
+
+                // Récupérer l'identifiant du ticket
+                Long ticketId =
+                        Long.valueOf(request.getParameter("ticketId"));
+
+                // Clôturer via le Service
+                ticketService.cloturerTicket(ticketId);
+
+                session.setAttribute(
+                        "succesTickets",
+                        "Ticket clôturé avec succès."
+                );
+
+            } else {
+
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Action invalide."
+                );
+                return;
+            }
 
         } catch (NumberFormatException e) {
 
-            session.setAttribute("erreurTickets",
-                    "Identifiant de ticket ou de technicien invalide.");
+            session.setAttribute(
+                    "erreurTickets",
+                    "Identifiant de ticket ou de technicien invalide."
+            );
 
         } catch (IllegalArgumentException e) {
 
@@ -191,18 +224,22 @@ public class TicketServlet extends HttpServlet {
 
         } catch (RuntimeException e) {
 
-            getServletContext().log("Erreur lors de l'affectation du technicien.", e);
+            getServletContext().log(
+                    "Erreur lors du traitement du ticket.",
+                    e
+            );
 
-            session.setAttribute("erreurTickets",
-                    "Une erreur est survenue lors de l'affectation.");
+            session.setAttribute(
+                    "erreurTickets",
+                    "Une erreur est survenue lors du traitement du ticket."
+            );
         }
 
-        // 5. Retourner à la liste des tickets (PRG)
+        // 3. Retourner à la liste des tickets (PRG)
         response.sendRedirect(
                 response.encodeRedirectURL(
                         request.getContextPath() + "/admin/tickets"
                 )
         );
     }
-
 }

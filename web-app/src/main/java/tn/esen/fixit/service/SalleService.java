@@ -29,14 +29,11 @@ public class SalleService {
     /** Consulter les salles d'un bâtiment */
     public List<Salle> findByBatiment(Long batimentId) {
 
-        if (batimentId == null || batimentId <= 0) {
-            throw new IllegalArgumentException(
-                    "Identifiant du bâtiment invalide."
-            );
-        }
+        verifierBatiment(batimentId);
 
         if (batimentDao.find(batimentId) == null) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "batimentId",
                     "Bâtiment introuvable."
             );
         }
@@ -47,16 +44,13 @@ public class SalleService {
     /** Consulter une salle par son identifiant */
     public Salle find(Long id) {
 
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    "Identifiant de la salle invalide."
-            );
-        }
+        verifierId(id);
 
         Salle salle = salleDao.find(id);
 
         if (salle == null) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "id",
                     "Salle introuvable."
             );
         }
@@ -65,22 +59,22 @@ public class SalleService {
     }
 
     /** Ajouter une salle dans un bâtiment */
-    public Salle create(Long batimentId, String numero, int etage) {
+    public Salle create(Long batimentId, String numero, Integer etage) {
 
-        if (batimentId == null || batimentId <= 0) {
-            throw new IllegalArgumentException(
-                    "Identifiant du bâtiment invalide."
-            );
-        }
+        // Vérifier le bâtiment
+        verifierBatiment(batimentId);
 
         if (batimentDao.find(batimentId) == null) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "batimentId",
                     "Le bâtiment sélectionné n'existe pas."
             );
         }
 
+        // Vérifier le numéro
         if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "numero",
                     "Le numéro de la salle est obligatoire."
             );
         }
@@ -88,19 +82,31 @@ public class SalleService {
         numero = numero.trim();
 
         if (numero.length() > 50) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "numero",
                     "Le numéro de la salle ne doit pas dépasser 50 caractères."
             );
         }
 
+        // Vérifier l'étage
+        if (etage == null) {
+            throw new ValidationException(
+                    "etage",
+                    "L'étage est obligatoire."
+            );
+        }
+
         if (etage < 0) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "etage",
                     "L'étage ne peut pas être négatif."
             );
         }
 
+        // Vérifier le doublon
         if (salleDao.existsByNumero(batimentId, numero)) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "numero",
                     "Une salle portant ce numéro existe déjà dans ce bâtiment."
             );
         }
@@ -115,21 +121,19 @@ public class SalleService {
         Salle salle = find(id);
 
         // Vérifier le bâtiment
-        if (batimentId == null || batimentId <= 0) {
-            throw new IllegalArgumentException(
-                    "Identifiant du bâtiment invalide."
-            );
-        }
+        verifierBatiment(batimentId);
 
         if (batimentDao.find(batimentId) == null) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "batimentId",
                     "Le bâtiment sélectionné n'existe pas."
             );
         }
 
         // Vérifier le numéro
         if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "numero",
                     "Le numéro de la salle est obligatoire."
             );
         }
@@ -137,25 +141,32 @@ public class SalleService {
         numero = numero.trim();
 
         if (numero.length() > 50) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "numero",
                     "Le numéro de la salle ne doit pas dépasser 50 caractères."
             );
         }
 
         // Vérifier l'étage
         if (etage < 0) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "etage",
                     "L'étage ne peut pas être négatif."
             );
         }
 
         // Vérifier le doublon uniquement si le numéro ou le bâtiment change
-        boolean numeroChange = !salle.getNumero().equalsIgnoreCase(numero);
-        boolean batimentChange = !salle.getBatiment().getId().equals(batimentId);
+        boolean numeroChange =
+                !salle.getNumero().equalsIgnoreCase(numero);
+
+        boolean batimentChange =
+                !salle.getBatiment().getId().equals(batimentId);
 
         if (numeroChange || batimentChange) {
+
             if (salleDao.existsByNumero(batimentId, numero)) {
-                throw new IllegalArgumentException(
+                throw new ValidationException(
+                        "numero",
                         "Une salle portant ce numéro existe déjà dans ce bâtiment."
                 );
             }
@@ -165,15 +176,15 @@ public class SalleService {
 
         return salleDao.find(id);
     }
-    /**
-      Supprimer une salle sachant que
-     La suppression est interdite si la salle contient des équipements */
+
+    /** Supprimer une salle */
     public void delete(Long id) {
 
         find(id);
 
         if (equipementDao.countBySalle(id) > 0) {
-            throw new IllegalArgumentException(
+            throw new ValidationException(
+                    "id",
                     "Impossible de supprimer cette salle : elle contient encore des équipements."
             );
         }
@@ -189,12 +200,37 @@ public class SalleService {
     /** Compter les salles d'un bâtiment */
     public long countByBatiment(Long batimentId) {
 
-        if (batimentId == null || batimentId <= 0) {
-            throw new IllegalArgumentException(
-                    "Identifiant du bâtiment invalide."
+        verifierBatiment(batimentId);
+
+        if (batimentDao.find(batimentId) == null) {
+            throw new ValidationException(
+                    "batimentId",
+                    "Bâtiment introuvable."
             );
         }
 
         return salleDao.countByBatiment(batimentId);
+    }
+
+    /** Vérifier l'identifiant du bâtiment */
+    private void verifierBatiment(Long batimentId) {
+
+        if (batimentId == null || batimentId <= 0) {
+            throw new ValidationException(
+                    "batimentId",
+                    "Identifiant du bâtiment invalide."
+            );
+        }
+    }
+
+    /** Vérifier l'identifiant de la salle */
+    private void verifierId(Long id) {
+
+        if (id == null || id <= 0) {
+            throw new ValidationException(
+                    "id",
+                    "Identifiant de la salle invalide."
+            );
+        }
     }
 }

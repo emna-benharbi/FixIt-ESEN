@@ -13,6 +13,7 @@
         <class>tn.esen.fixit.model.Ticket</class>
         <class>tn.esen.fixit.model.Intervention</class>
         <class>tn.esen.fixit.model.Commentaire</class>
+        <class>tn.esen.fixit.model.InvitationAdmin</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

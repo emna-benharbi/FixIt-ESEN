@@ -29,8 +29,6 @@ public abstract class Utilisateur {
     /** Hash BCrypt (jamais le mot de passe en clair). */
     @Column(name = "motdepasse", nullable = false, length = 100)
     private String motDePasse;
-    @Column(name = "admin", nullable = false)
-    private boolean admin = false;
     public abstract Role getRole();
     public Utilisateur() {}
     public Long getId() { return id; }
@@ -46,13 +44,6 @@ public abstract class Utilisateur {
 
     public void setEtat(EtatUtilisateur etat) {
         this.etat = etat;
-    }
-    public boolean isAdmin() {
-        return admin;
-    }
-
-    public void setAdmin(boolean admin) {
-        this.admin = admin;
     }
 
 }
