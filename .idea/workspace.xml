@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="fb4d898c-4d35-4953-a48f-7158cab31a5c" name="Changes" comment="feat: connexion, inscription et espace demandeur&#10;&#10;- Login/logout sécurisé (BCrypt, jeton CSRF, limite de tentatives, compte ACTIF requis)&#10;- Inscription demandeur ou technicien (spécialité pour le technicien)&#10;- Espace demandeur : tableau de bord, signaler/modifier un ticket, mes tickets, détails, commentaires&#10;- Profil : modifier nom/e-mail, mot de passe, désactiver le compte&#10;- Protection XSS et SQL injection, filtres d'authentification et de rôle&#10;- Architecture 3 couches MVC, interface aux couleurs de l'ESEN">
+      <change afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_20_12_2026_11_29AM__Changes_.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_20_12_2026_11_29 AM_[Changes]/shelved.patch" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Checkout_at_20_12_2026_11_29 AM_[Changes]1/shelved.patch" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_18_12_2026_6_34PM__Changes_.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_18_12_2026_6_34 PM_[Changes]/shelved.patch" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_18_12_2026_6_34 PM_[Changes]1/shelved.patch" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/catalina.policy" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/catalina.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/context.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/jaspic-providers.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/jaspic-providers.xsd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/logging.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/server.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/tomcat-users.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/tomcat-users.xsd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.smarttomcat/fixit-web/conf/web.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/fixit-web.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/AuthServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/BaseServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/DashboardServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/ProfilServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/RegisterServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/controller/TicketServlet.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/filter/AuthFilter.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/filter/SecurityFilter.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/listener/AppInitListener.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/service/AuthService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/service/ValidationException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/util/CsrfUtil.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/util/LoginAttemptLimiter.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/util/PasswordUtil.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/java/tn/esen/fixit/util/Validator.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/resources/db.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/jspf/footer.jspf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/jspf/header.jspf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/jspf/taglibs.jspf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/tags/badgePriorite.tag" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/tags/badgeStatut.tag" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/tags/dateHeure.tag" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/tags/typeEquipement.tag" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/dashboard.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/details-ticket.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/mes-tickets.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/modifier-ticket.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/nouveau-ticket.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/demandeur/profil.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/erreur.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/login.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/profil.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/views/register.jsp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/WEB-INF/web.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/app.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/css/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/src/main/webapp/register.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/META-INF/persistence.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/db.properties.example" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/AuthServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/BaseServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/DashboardServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/ProfilServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/RegisterServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/controller/TicketServlet.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/BatimentDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/CommentaireDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/EquipementDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/InterventionDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/SalleDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/TicketDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/dao/UtilisateurDao.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/filter/AuthFilter.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/filter/SecurityFilter.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/listener/AppInitListener.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Admin.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Batiment.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Commentaire.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Demandeur.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Equipement.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/EtatUtilisateur.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Intervention.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Priorite.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Role.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Salle.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/StatutEquipement.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/StatutTicket.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Technicien.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Ticket.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/TypeEquipement.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/model/Utilisateur.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/service/AuthService.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/service/CommentaireService.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/service/TicketService$1.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/service/TicketService.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/service/ValidationException.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/util/CsrfUtil.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/util/JpaUtil.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/util/LoginAttemptLimiter.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/util/PasswordUtil.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/web-app/target/classes/tn/esen/fixit/util/Validator.class" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="develop-Emna_Ben_Harbi" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;emna-benharbi&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/emna-benharbi/FixIt-ESEN.git&quot;,
+    &quot;accountId&quot;: &quot;39bca2a4-690a-4d37-a032-32ff3772a541&quot;
+  }
+}</component>
+  <component name="LogFilters">
+    <option name="FILTER_ERRORS" value="false" />
+    <option name="FILTER_WARNINGS" value="false" />
+    <option name="FILTER_INFO" value="true" />
+    <option name="FILTER_DEBUG" value="true" />
+    <option name="CUSTOM_FILTER" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3N77Yzwo0sn7qFfmJfYOad7VKez" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Smart Tomcat.FixIt.executor": "Run",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.selected.package.jshint": "",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager"
+  },
+  "keyToStringList": {
+    "ChangesTree.GroupingKeys": [
+      "repository"
+    ]
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="FixIt" type="com.poratu.idea.plugins.tomcat">
+      <predefined_log_file enabled="true" id="Tomcat Localhost Log" />
+      <predefined_log_file enabled="true" id="Tomcat Access Log" />
+      <predefined_log_file id="Tomcat Catalina Log" />
+      <predefined_log_file id="Tomcat Manager Log" />
+      <predefined_log_file id="Tomcat Host Manager Log" />
+      <option name="catalinaBase" value="C:\Users\emnab\.SmartTomcat\FixIt-ESEN\fixit-web" />
+      <option name="contextPath" value="/fixit-web" />
+      <option name="docBase" value="$PROJECT_DIR$/web-app/src/main/webapp" />
+      <option name="extraClassPath" value="" />
+      <option name="port" value="8081" />
+      <option name="tomcatInfo">
+        <TomcatInfo>
+          <option name="name" value="Apache Tomcat/10.1.63" />
+          <option name="path" value="$USER_HOME$/Downloads/apache-tomcat-10.1.63-windows-x86/apache-tomcat-10.1.63" />
+          <option name="version" value="10.1.63.0" />
+        </TomcatInfo>
+      </option>
+      <option name="vmOptions" value="" />
+      <module name="fixit-web" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10968.63" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10968.63" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="fb4d898c-4d35-4953-a48f-7158cab31a5c" name="Changes" comment="" />
+      <created>1796586304177</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796586304177</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="chore: initial commit" />
+    <MESSAGE value="feat: connexion, inscription et espace demandeur&#10;&#10;- Login/logout sécurisé (BCrypt, jeton CSRF, limite de tentatives, compte ACTIF requis)&#10;- Inscription demandeur ou technicien (spécialité pour le technicien)&#10;- Espace demandeur : tableau de bord, signaler/modifier un ticket, mes tickets, détails, commentaires&#10;- Profil : modifier nom/e-mail, mot de passe, désactiver le compte&#10;- Protection XSS et SQL injection, filtres d'authentification et de rôle&#10;- Architecture 3 couches MVC, interface aux couleurs de l'ESEN" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: connexion, inscription et espace demandeur&#10;&#10;- Login/logout sécurisé (BCrypt, jeton CSRF, limite de tentatives, compte ACTIF requis)&#10;- Inscription demandeur ou technicien (spécialité pour le technicien)&#10;- Espace demandeur : tableau de bord, signaler/modifier un ticket, mes tickets, détails, commentaires&#10;- Profil : modifier nom/e-mail, mot de passe, désactiver le compte&#10;- Protection XSS et SQL injection, filtres d'authentification et de rôle&#10;- Architecture 3 couches MVC, interface aux couleurs de l'ESEN" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

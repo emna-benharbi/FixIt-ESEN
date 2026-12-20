@@ -1,0 +1,9 @@
+</main>
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 École Supérieure de l'Économie Numérique · FixIt ESEN</p>
+    </div>
+</footer>
+<script src="<c:url value='/js/app.js'/>"></script>
+</body>
+</html>
