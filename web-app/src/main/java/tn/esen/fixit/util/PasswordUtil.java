@@ -16,12 +16,12 @@ public final class PasswordUtil {
         if (motDePasse == null || hash == null) return false;
         try {
             return BCrypt.checkpw(motDePasse, normaliser(hash));
-        } catch (IllegalArgumentException e) { // hash illisible (ex. mot de passe en clair en base)
+        } catch (IllegalArgumentException e) {
             return false;
         }
     }
 
-    /** jBCrypt ne lit que $2a$ ; $2b$ et $2y$ (PHP, Python, Spring) sont compatibles. */
+    /** jBCrypt ne lit que $2a$ ; $2b$ et $2y$ sont compatibles. */
     private static String normaliser(String hash) {
         if (hash.length() > 4 && (hash.startsWith("$2b$") || hash.startsWith("$2y$"))) {
             return "$2a$" + hash.substring(4);

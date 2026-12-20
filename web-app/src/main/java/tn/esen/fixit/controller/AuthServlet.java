@@ -72,7 +72,6 @@ public class AuthServlet extends BaseServlet {
             return;
         }
 
-        // identifiants corrects, mais compte désactivé : pas de session
         if (!authService.estActif(u)) {
             req.setAttribute("erreur", ERREUR_INACTIF);
             resp.setStatus(HttpServletResponse.SC_FORBIDDEN);

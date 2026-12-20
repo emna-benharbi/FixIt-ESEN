@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import tn.esen.fixit.model.Utilisateur;
 import tn.esen.fixit.util.JpaUtil;
+import tn.esen.fixit.model.EtatUtilisateur;
 
 public class UtilisateurDao {
 
@@ -32,7 +33,35 @@ public class UtilisateurDao {
             return utilisateur;
         });
     }
+    /** Modifier le mot de passe (hash BCrypt) d'un utilisateur. */
+    public void updateMotDePasse(Long id, String hash) {
+        JpaUtil.tx(em -> {
+            Utilisateur u = em.find(Utilisateur.class, id);
+            if (u != null) u.setMotDePasse(hash);
+            return null;
+        });
+    }
 
+    /** Modifier le nom et l'adresse e-mail. */
+    public void updateProfil(Long id, String nom, String email) {
+        JpaUtil.tx(em -> {
+            Utilisateur u = em.find(Utilisateur.class, id);
+            if (u != null) {
+                u.setNom(nom);
+                u.setEmail(email);
+            }
+            return null;
+        });
+    }
+
+    /** Changer l'état du compte (ACTIF ou INACTIF). */
+    public void updateEtat(Long id, EtatUtilisateur etat) {
+        JpaUtil.tx(em -> {
+            Utilisateur u = em.find(Utilisateur.class, id);
+            if (u != null) u.setEtat(etat);
+            return null;
+        });
+    }
 
 
 

@@ -7,12 +7,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import tn.esen.fixit.model.Ticket;
-import tn.esen.fixit.service.TicketService;
+import tn.esen.fixit.service.DemandeurTicketService;
 
 @WebServlet("/demandeur/dashboard")
 public class DashboardServlet extends BaseServlet {
 
-    private final TicketService ticketService = new TicketService();
+    private final DemandeurTicketService ticketService = new DemandeurTicketService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

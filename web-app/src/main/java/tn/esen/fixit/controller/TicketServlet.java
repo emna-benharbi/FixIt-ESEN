@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import tn.esen.fixit.model.Ticket;
-import tn.esen.fixit.service.TicketService;
+import tn.esen.fixit.service.DemandeurTicketService;
 import tn.esen.fixit.service.ValidationException;
 import tn.esen.fixit.util.Validator;
 
@@ -20,7 +20,7 @@ import tn.esen.fixit.util.Validator;
         "/demandeur/tickets/commentaire"})
 public class TicketServlet extends BaseServlet {
 
-    private final TicketService ticketService = new TicketService();
+    private final DemandeurTicketService ticketService = new DemandeurTicketService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -54,7 +54,7 @@ public class TicketServlet extends BaseServlet {
                     return;
                 }
                 if (!ticketService.peutEtreModifie(t)) {
-                    req.setAttribute("errors", Map.of("general", TicketService.MSG_NON_MODIFIABLE));
+                    req.setAttribute("errors", Map.of("general", DemandeurTicketService.MSG_NON_MODIFIABLE));
                     resp.setStatus(HttpServletResponse.SC_CONFLICT);
                     afficherDetails(req, resp, t);
                     return;

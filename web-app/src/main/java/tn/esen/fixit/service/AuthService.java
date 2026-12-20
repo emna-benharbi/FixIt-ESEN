@@ -27,7 +27,7 @@ public class AuthService {
         return (u != null && ok) ? u : null;
     }
 
-    /** Seuls les comptes à l'état ACTIF peuvent se connecter. */
+    /** Seuls les comptes ACTIF peuvent se connecter. */
     public boolean estActif(Utilisateur u) {
         return u != null && u.getEtat() == EtatUtilisateur.ACTIF;
     }
@@ -36,7 +36,7 @@ public class AuthService {
         return utilisateurDao.find(id);
     }
 
-    /** Crée un compte DEMANDEUR ou TECHNICIEN (jamais ADMIN). La spécialité n'est lue que pour un technicien. */
+    /** Crée un compte DEMANDEUR ou TECHNICIEN (jamais ADMIN). Spécialité lue seulement pour un technicien. */
     public Utilisateur inscrire(String nom, String email, String role, String specialite,
                                 String motDePasse, String confirmation) throws ValidationException {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -91,7 +91,7 @@ public class AuthService {
         }
     }
 
-    /** Modifie le nom et l'e-mail. Le mot de passe actuel est exigé seulement si l'e-mail change. */
+    /** Modifie nom et e-mail. Le mot de passe actuel est exigé seulement si l'e-mail change. */
     public Utilisateur modifierProfil(Long userId, String nom, String email, String motDePasse)
             throws ValidationException {
         Map<String, String> errors = new LinkedHashMap<>();

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="ProjectModuleManager">
-    <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/FixIt-ESEN.iml" filepath="$PROJECT_DIR$/.idea/FixIt-ESEN.iml" />
-      <module fileurl="file://$PROJECT_DIR$/web-app/fixit-web.iml" filepath="$PROJECT_DIR$/web-app/fixit-web.iml" />
-    </modules>
-  </component>
-</project>

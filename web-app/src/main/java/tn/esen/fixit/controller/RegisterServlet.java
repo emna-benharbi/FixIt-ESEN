@@ -12,7 +12,6 @@ import tn.esen.fixit.service.ValidationException;
 import tn.esen.fixit.util.CsrfUtil;
 import tn.esen.fixit.util.LoginAttemptLimiter;
 
-/** Création d'un compte demandeur ou technicien. */
 @WebServlet("/register")
 public class RegisterServlet extends BaseServlet {
 

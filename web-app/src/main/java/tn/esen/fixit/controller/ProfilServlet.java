@@ -12,7 +12,7 @@ import tn.esen.fixit.service.AuthService;
 import tn.esen.fixit.service.ValidationException;
 import tn.esen.fixit.util.CsrfUtil;
 
-/** Profil (tous les rôles) : modifier nom et e-mail, mot de passe, désactiver le compte. */
+/** Profil (tous les rôles) : nom/e-mail, mot de passe, désactivation du compte. */
 @WebServlet(urlPatterns = {"/profil", "/profil/mot-de-passe", "/profil/desactiver"})
 public class ProfilServlet extends BaseServlet {
 
