@@ -750,7 +750,19 @@ body.dashboard-page {
     color: white;
     font-size: 13px;
 }
+.dashboard-page .profile a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+}
 
+.dashboard-page .profile a:hover {
+    color: #F5C400;
+}
+
+.dashboard-page .profile a span {
+    text-decoration: none;
+}
 .dashboard-page .profile-avatar {
     width: 36px;
     height: 36px;

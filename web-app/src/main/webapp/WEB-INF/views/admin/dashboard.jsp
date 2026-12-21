@@ -18,79 +18,8 @@
           href="<c:url value='/assets/css/fixit-admin.css'/>">
 </head>
 
-<body class="dashboard-page">
 
-    <!-- ==============================
-         SIDEBAR
-    =============================== -->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-            <img src="<c:url value='/assets/image/logo-esen.png'/>"
-                 alt="Logo ESEN">
-            <span>FixIt ESEN</span>
-        </div>
-
-        <nav class="menu">
-
-            <a href="<c:url value='/admin/dashboard'/>" class="active">
-                <span class="menu-icon">▦</span>
-                Dashboard
-            </a>
-
-            <div class="menu-section">Gestion</div>
-
-            <a href="<c:url value='/admin/batiments'/>">
-                <span class="menu-icon">▤</span>
-                Bâtiments
-            </a>
-
-            <a href="<c:url value='/admin/salles'/>">
-                <span class="menu-icon">▣</span>
-                Salles
-            </a>
-
-            <a href="<c:url value='/admin/equipements'/>">
-                <span class="menu-icon">⚙</span>
-                Équipements
-            </a>
-
-            <a href="<c:url value='/admin/utilisateurs'/>">
-                <span class="menu-icon">♙</span>
-                Utilisateurs
-            </a>
-
-            <a href="<c:url value='/admin/tickets'/>">
-                <span class="menu-icon">◈</span>
-                Tickets
-            </a>
-
-            <a href="<c:url value='/admin/utilisateurs/creer-admin'/>"
-               class="admin-access">
-                + Créer un compte administrateur
-            </a>
-            <form method="post" action="<c:url value='/logout'/>">
-                                <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
-                                <button type="submit" class="btn btn-danger btn-small">Déconnexion</button>
-             </form>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="profile">
-                <div class="profile-avatar">👤</div>
-                <span>Mon compte</span>
-            </div>
-        </div>
-
-    </aside>
-
-
-    <!-- ==============================
-         CONTENU PRINCIPAL
-    =============================== -->
-
+   <%@ include file="/WEB-INF/jspf/nav_admin.jspf" %>
     <main class="main-content">
 
         <!-- En-tête -->
