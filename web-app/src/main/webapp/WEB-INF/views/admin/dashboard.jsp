@@ -70,6 +70,10 @@
                class="admin-access">
                 + Créer un compte administrateur
             </a>
+            <form method="post" action="<c:url value='/logout'/>">
+                                <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
+                                <button type="submit" class="btn btn-danger btn-small">Déconnexion</button>
+             </form>
 
         </nav>
 
@@ -92,7 +96,13 @@
         <!-- En-tête -->
         <div class="dashboard-header">
             <div>
-                <h1>Tableau de bord</h1>
+               <c:if test="${not empty sessionScope.userNom}">
+                   <h1 class="dashboard-welcome">
+                       Bienvenue,
+                       <span><c:out value="${sessionScope.userNom}"/></span>
+                   </h1>
+               </c:if>
+                <h2>Tableau de bord</h2>
                 <p>Vue générale de la maintenance au sein de l'ESEN.</p>
             </div>
         </div>

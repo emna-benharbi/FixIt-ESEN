@@ -13,7 +13,6 @@
                   href="<c:url value='/assets/css/fixit-admin.css'/>">
 </head>
 <body>
-
 <div class="admin-create-container">
 
     <div class="admin-create-card">

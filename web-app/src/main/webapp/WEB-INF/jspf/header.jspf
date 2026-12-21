@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> – FixIt ESEN</title>
+    <link rel="stylesheet" href="<c:url value='assets/css/style.css'/>">
+    <link rel="icon" type="image/png" href="<c:url value='/assets/image/logo-esen.png'/>">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<c:if test="${not empty sessionScope.userId}">
+    <div class="topbar">
+        <div class="container topbar-in">
+            <nav class="topnav" aria-label="Navigation principale">
+                <c:if test="${sessionScope.userRole == 'DEMANDEUR'}">
+                    <a href="<c:url value='/demandeur/dashboard'/>"<c:if test="${active == 'dashboard'}"> class="on" aria-current="page"</c:if>>Tableau de bord</a>
+                    <a href="<c:url value='/demandeur/tickets/nouveau'/>"<c:if test="${active == 'nouveau'}"> class="on" aria-current="page"</c:if>>Signaler une panne</a>
+                    <a href="<c:url value='/demandeur/tickets'/>"<c:if test="${active == 'tickets'}"> class="on" aria-current="page"</c:if>>Mes tickets</a>
+                </c:if>
+                <a href="<c:url value='/profil'/>"<c:if test="${active == 'profil'}"> class="on" aria-current="page"</c:if>>Mon profil</a>
+            </nav>
+            <div class="topuser">
+                <span class="topuser-nom"><c:out value="${sessionScope.userNom}"/></span>
+                <form method="post" action="<c:url value='/logout'/>">
+                    <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
+                    <button type="submit" class="btn btn-yellow btn-small">Déconnexion</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</c:if>
+
+<header class="brandbar">
+    <div class="container brandbar-in">
+        <a class="brand" href="<c:url value='/'/>">
+            <img class="logo" src="<c:url value='/assets/image/logo-esen.png'/>" alt="ESEN – École Supérieure de l'Économie Numérique">
+            <span class="brand-app">FixIt ESEN<small>Maintenance du campus</small></span>
+        </a>
+    </div>
+</header>
+
+<main id="contenu">
+<c:if test="${not empty flash}">
+    <div class="container">
+        <p class="alert alert-ok" role="status"><c:out value="${flash}"/></p>
+    </div>
+</c:if>

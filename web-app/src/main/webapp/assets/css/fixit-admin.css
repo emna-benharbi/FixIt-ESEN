@@ -307,7 +307,15 @@ body {
     background-color: #F8D7DA;
     color: #842029;
 }
+/* Formulaire de suppression */
+.form-inline {
+    display: inline;
+}
 
+/* Recherche dynamique */
+.ligne-masquee {
+    display: none;
+}
 /* 12. Adaptation aux petits écrans */
 @media (max-width: 768px) {
     .main-header {
@@ -692,7 +700,18 @@ body.dashboard-page {
     text-align: center;
     font-size: 17px;
 }
+.dashboard-welcome {
+    color: #0e2e4a;
+    font-size: 25px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    font-family:'Caveat', cursive;
+}
 
+.dashboard-welcome span {
+    color: #4f3cdf;
+    font-weight: 700;
+}
 .dashboard-page .menu-section {
     color: #aaa5c8;
     font-size: 11px;

@@ -158,23 +158,20 @@
 
                                             <form method="post"
                                                   action="<c:out value='${supprimerUrl}'/>"
-                                                  style="display:inline;">
+                                                  class="form-inline">
 
                                                 <input type="hidden"
                                                        name="id"
                                                        value="<c:out value='${batiment.id}'/>">
 
-                                                <!-- Token CSRF -->
                                                 <input type="hidden"
                                                        name="csrfToken"
                                                        value="<c:out value='${csrfToken}'/>">
 
                                                 <button type="submit"
-                                                        class="btn btn-danger"
-                                                        onclick="return confirm('Voulez-vous vraiment supprimer ce bâtiment ?');">
+                                                        class="btn btn-danger btn-supprimer-batiment">
                                                     Supprimer
                                                 </button>
-
                                             </form>
 
                                         </td>
@@ -206,37 +203,6 @@
         </section>
 
     </main>
-
-    <!-- Recherche dynamique -->
-    <script>
-        "use strict";
-
-        const searchInput = document.getElementById("searchBatiment");
-        const tableBody = document.querySelector("#tableBatiments tbody");
-
-        searchInput.addEventListener("input", function () {
-
-            const searchValue = this.value
-                .toLocaleLowerCase("fr")
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim();
-
-            const rows = tableBody.querySelectorAll("tr:not(#emptyRow)");
-
-            rows.forEach(function (row) {
-
-                const rowText = row.textContent
-                    .toLocaleLowerCase("fr")
-                    .normalize("NFD")
-                    .replace(/[\u0300-\u036f]/g, "");
-
-                row.style.display = rowText.includes(searchValue)
-                    ? ""
-                    : "none";
-            });
-        });
-    </script>
-
+<script src="<c:url value='/assets/js/batiment.js'/>"></script>
 </body>
 </html>

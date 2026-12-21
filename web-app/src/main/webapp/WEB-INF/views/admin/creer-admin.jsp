@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,15 +9,20 @@
 
     <link rel="stylesheet"
               href="<c:url value='/assets/css/fixit-admin.css'/>">
+    <link rel="stylesheet"
+                  href="<c:url value='/assets/css/style.css'/>">
 </head>
+
 <body>
 
 <div class="admin-create-container">
 
     <div class="admin-create-card">
-
+      <div class="dashboard-page">
+        <img src="<c:url value='/assets/image/logo-esen.png'/>"
+                         alt="Logo ESEN" class="logo">
         <h1>Créer un compte administrateur</h1>
-
+      </div>
         <p class="admin-create-description">
             Remplissez les informations pour envoyer une invitation
             au nouvel administrateur.
@@ -67,4 +71,5 @@
 </div>
 
 </body>
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>
 </html>

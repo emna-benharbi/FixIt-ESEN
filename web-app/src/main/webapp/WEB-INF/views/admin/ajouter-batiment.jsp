@@ -84,7 +84,6 @@
                             name="nom"
                             class="form-control"
                             placeholder="Ex : Bâtiment A"
-                            maxlength="100"
                             value="<c:out value='${nom}'/>"
                             required>
 
@@ -108,7 +107,6 @@
                             name="description"
                             class="form-control"
                             rows="4"
-                            maxlength="255"
                             placeholder="Description du bâtiment (optionnelle)..."><c:out value="${description}"/></textarea>
 
                         <c:if test="${not empty erreurDescription}">

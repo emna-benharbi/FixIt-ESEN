@@ -88,5 +88,24 @@ public class UtilisateurDao {
                     .getResultList();
         }
     }
+    /** Modifier le nom et l'adresse e-mail. */
+    public void updateProfil(Long id, String nom, String email) {
+        JpaUtil.tx(em -> {
+            Utilisateur u = em.find(Utilisateur.class, id);
+            if (u != null) {
+                u.setNom(nom);
+                u.setEmail(email);
+            }
+            return null;
+        });
+    }
+    /** Modifier le mot de passe (hash BCrypt) d'un utilisateur. */
+    public void updateMotDePasse(Long id, String hash) {
+        JpaUtil.tx(em -> {
+            Utilisateur u = em.find(Utilisateur.class, id);
+            if (u != null) u.setMotDePasse(hash);
+            return null;
+        });
+    }
 
 }

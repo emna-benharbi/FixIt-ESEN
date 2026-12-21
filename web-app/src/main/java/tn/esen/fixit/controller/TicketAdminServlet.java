@@ -21,7 +21,7 @@ import tn.esen.fixit.model.Priorite;
 import tn.esen.fixit.service.TicketService;
 
 @WebServlet("/admin/tickets")
-public class TicketServlet extends HttpServlet {
+public class TicketAdminServlet extends HttpServlet {
 
     private TicketService ticketService;
 

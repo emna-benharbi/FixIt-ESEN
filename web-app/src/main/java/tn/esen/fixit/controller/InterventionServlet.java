@@ -1,5 +1,5 @@
 
-package tn.esen.fixit.web;
+package tn.esen.fixit.controller;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;

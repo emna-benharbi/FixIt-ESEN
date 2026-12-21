@@ -121,4 +121,50 @@ public class TicketDao {
             return null;
         });
     }
+    /** Ajoute le ticket ET notifie les techniciens actifs de la bonne spécialité (une seule transaction). */
+    public Ticket createAvecNotifications(Ticket ticket, TypeEquipement typePanne) {
+        return JpaUtil.tx(em -> {
+            ticket.setEquipement(em.getReference(Equipement.class, ticket.getEquipement().getId()));
+            ticket.setDemandeur(em.getReference(Utilisateur.class, ticket.getDemandeur().getId()));
+            em.persist(ticket);
+            em.flush();
+            notifierTechniciens(em, ticket.getId(), typePanne);
+            return ticket;
+        });
+    }
+    /** Modifie le ticket ; si le type d'équipement change, les notifications sont renvoyées aux bons techniciens. */
+    public void updateAvecNotifications(Ticket ticket, TypeEquipement nouveauType, boolean typeChange) {
+        JpaUtil.tx(em -> {
+            em.merge(ticket);
+            if (typeChange) {
+                em.createNativeQuery(
+                                "UPDATE notification_technicien "
+                                        + "SET statut = 'ANNULEE', date_traitement = CURRENT_TIMESTAMP "
+                                        + "WHERE ticket_id = :tid AND statut = 'EN_ATTENTE'")
+                        .setParameter("tid", ticket.getId())
+                        .executeUpdate();
+                notifierTechniciens(em, ticket.getId(), nouveauType);
+            }
+            return null;
+        });
+    }
+    /** Une notification EN_ATTENTE pour chaque technicien ACTIF dont la spécialité correspond à la panne. */
+    private void notifierTechniciens(EntityManager em, Long ticketId, TypeEquipement typePanne) {
+        List<Long> techniciens = em.createQuery(
+                        "SELECT t.id FROM Technicien t WHERE t.etat = :etat AND t.specialite = :spec", Long.class)
+                .setParameter("etat", EtatUtilisateur.ACTIF)
+                .setParameter("spec", typePanne)
+                .getResultList();
+        for (Long technicienId : techniciens) {
+            em.createNativeQuery(
+                            "INSERT INTO notification_technicien (ticket_id, technicien_id) VALUES (:tid, :uid) "
+                                    + "ON CONFLICT (ticket_id, technicien_id) DO UPDATE "
+                                    + "SET statut = 'EN_ATTENTE', date_envoi = CURRENT_TIMESTAMP, date_traitement = NULL "
+                                    + "WHERE notification_technicien.statut = 'ANNULEE'")
+                    .setParameter("tid", ticketId)
+                    .setParameter("uid", technicienId)
+                    .executeUpdate();
+        }
+    }
+
 }
