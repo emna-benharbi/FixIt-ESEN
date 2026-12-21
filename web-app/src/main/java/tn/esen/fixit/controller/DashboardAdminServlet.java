@@ -1,5 +1,5 @@
 
-package tn.esen.fixit.web;
+package tn.esen.fixit.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.List;
 
 @WebServlet("/admin/dashboard/*")
-public class DashboardServlet extends HttpServlet {
+public class DashboardAdminServlet extends HttpServlet {
 
     private final StatistiqueService statistiqueService =
             new StatistiqueService();

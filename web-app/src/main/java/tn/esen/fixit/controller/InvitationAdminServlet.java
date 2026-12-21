@@ -36,6 +36,7 @@ public class InvitationAdminServlet extends HttpServlet {
     ) throws ServletException, IOException {
 
         request.setCharacterEncoding("UTF-8");
+        System.out.println(">>> INVITATION ADMIN DOGET APPELE <<<");
 
         String token = request.getParameter("token");
 

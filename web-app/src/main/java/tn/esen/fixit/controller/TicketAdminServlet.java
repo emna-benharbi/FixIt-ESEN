@@ -1,5 +1,5 @@
 
-package tn.esen.fixit.web;
+package tn.esen.fixit.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
