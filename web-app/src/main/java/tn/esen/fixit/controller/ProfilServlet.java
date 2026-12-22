@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 import tn.esen.fixit.model.Utilisateur;
@@ -97,8 +98,19 @@ public class ProfilServlet extends BaseServlet {
             redirect(req, resp, cheminProfil(req));
 
         } catch (ValidationException e) {
-            erreur(req, resp, e.getErreurs());
+
+        Map<String, String> erreurs = new HashMap<>(e.getErreurs());
+
+        if (req.getServletPath().startsWith("/admin/profil")) {
+            String erreurMotDePasse = erreurs.remove("motDePasse");
+
+            if (erreurMotDePasse != null) {
+                erreurs.put("motDePasseProfil", erreurMotDePasse);
+            }
         }
+
+        erreur(req, resp, erreurs);
+    }
     }
 
     private void motDePasse(HttpServletRequest req,

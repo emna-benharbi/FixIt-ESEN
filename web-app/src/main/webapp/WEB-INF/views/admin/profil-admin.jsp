@@ -1,14 +1,21 @@
 
 <%@ include file="/WEB-INF/jspf/taglibs.jspf" %>
-
 <c:set var="pageTitle" value="Mon profil"/>
 <c:set var="active" value="profil"/>
+<!DOCTYPE html>
+<html lang="fr">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mon profil - FixIt ESEN</title>
+
+    <link rel="stylesheet" href="<c:url value='/assets/css/profil-admin.css'/>">
+</head>
+
+<body>
 <%@ include file="/WEB-INF/jspf/nav_admin.jspf" %>
-
-<link rel="stylesheet"
-      href="<c:url value='/assets/css/profil-admin.css'/>">
-
 <main class="profil-admin-content">
 
     <header class="profile-header">
@@ -58,7 +65,25 @@
                     <small class="error"><c:out value="${errors.email}"/></small>
                 </c:if>
             </div>
+            <div class="form-group">
+                <label for="mdp-confirmation">Mot de passe actuel</label>
+                <input id="mdp-confirmation"
+                       name="motDePasse"
+                       type="password"
+                       maxlength="72"
+                       autocomplete="current-password"
+                       aria-invalid="${not empty errors.motDePasseProfil}">
 
+                <p class="hint">
+                    Obligatoire seulement si vous changez votre adresse e-mail.
+                </p>
+
+                <c:if test="${not empty errors.motDePasseProfil}">
+                    <small class="error">
+                        <c:out value="${errors.motDePasseProfil}"/>
+                    </small>
+                </c:if>
+            </div>
             <button type="submit" class="btn-primary">
                 Enregistrer les modifications
             </button>

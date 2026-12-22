@@ -15,6 +15,8 @@ public class Commentaire {
     @Column(name = "datecreation", nullable = false)
     private LocalDateTime dateCreation;
 
+    @Column(name = "lectures", length = 3, nullable = false)
+    private String lectures = "";
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "ticket_id", nullable = false)
     private Ticket ticket;
@@ -22,10 +24,14 @@ public class Commentaire {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "auteur_id", nullable = false)
     private Utilisateur auteur;
-
     @PrePersist
     void avantCreation() {
-        if (dateCreation == null) dateCreation = LocalDateTime.now();
+        if (dateCreation == null) {
+            dateCreation = LocalDateTime.now();
+        }
+        if (lectures == null) {
+            lectures = "";
+        }
     }
 
     public Commentaire() {}
@@ -39,4 +45,11 @@ public class Commentaire {
     public void setTicket(Ticket ticket) { this.ticket = ticket; }
     public Utilisateur getAuteur() { return auteur; }
     public void setAuteur(Utilisateur auteur) { this.auteur = auteur; }
+    public String getLectures() {
+        return lectures;
+    }
+
+    public void setLectures(String lectures) {
+        this.lectures = lectures;
+    }
 }

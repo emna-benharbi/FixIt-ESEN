@@ -284,7 +284,18 @@
                                        class="ticket-btn ticket-btn-secondary">
                                         Voir interventions
                                     </a>
+                                    <a href="<c:url value='/commentaires'>
+                                                <c:param name='ticketId' value='${ticket.id}'/>
+                                             </c:url>"
+                                       class="btn-chat">
+                                        💬 Chat
 
+                                        <c:if test="${nonLusParTicket[ticket.id] gt 0}">
+                                            <span class="chat-count">
+                                                <c:out value="${nonLusParTicket[ticket.id]}"/>
+                                            </span>
+                                        </c:if>
+                                    </a>
                                 </div>
 
                             </div>
@@ -317,12 +328,12 @@
 
         <div class="modal-header">
 
-            <h3 style="color:blue">Affecter un technicien</h3>
+            <h3 class="modal-title">Affecter un technicien</h3>
 
             <button type="button"
                     class="modal-close"
                     id="fermerModal"
-                    aria-label="Fermer" style="color:red">
+                    aria-label="Fermer">
                 &times;
             </button>
 

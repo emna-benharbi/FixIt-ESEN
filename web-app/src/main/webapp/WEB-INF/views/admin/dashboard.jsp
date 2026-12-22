@@ -11,7 +11,7 @@
     <title>Dashboard - FixIt ESEN</title>
 
     <!-- Bibliothèque Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="<c:url value='/assets/js/vendor/chart.umd.min.js'/>"></script>
 
     <!-- CSS -->
     <link rel="stylesheet"

@@ -64,32 +64,6 @@
         </section>
     </div>
 
-    <section class="card" aria-labelledby="t-commentaires">
-        <h2 id="t-commentaires">Commentaires</h2>
-        <c:if test="${empty commentaires}">
-            <p class="empty">Aucun commentaire.</p>
-        </c:if>
-        <ul class="fil">
-            <c:forEach var="c" items="${commentaires}">
-                <li>
-                    <p class="fil-meta"><c:out value="${c.auteur.nom}"/> · <fx:dateHeure valeur="${c.dateCreation}"/></p>
-                    <p class="texte"><c:out value="${c.contenu}"/></p>
-                </li>
-            </c:forEach>
-        </ul>
-
-        <form method="post" action="<c:url value='/demandeur/tickets/commentaire'/>">
-            <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
-            <input type="hidden" name="ticketId" value="<c:out value='${ticket.id}'/>">
-            <div class="field">
-                <label for="contenu">Ajouter un commentaire</label>
-                <textarea id="contenu" name="contenu" rows="3" maxlength="1000" required
-                          aria-invalid="${not empty errors.contenu}"><c:out value="${param.contenu}"/></textarea>
-                <c:if test="${not empty errors.contenu}"><p class="field-error"><c:out value="${errors.contenu}"/></p></c:if>
-            </div>
-            <button type="submit" class="btn btn-blue">Publier le commentaire</button>
-        </form>
-    </section>
 </div>
 
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>

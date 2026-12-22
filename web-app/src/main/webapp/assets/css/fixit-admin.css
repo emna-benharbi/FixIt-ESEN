@@ -1764,3 +1764,43 @@ body.dashboard-page {
         font-size: 15px;
     }
 }
+.btn-chat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    background: #0B2D4F;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.btn-chat:hover {
+    background: #17466f;
+    color: #fff;
+}
+
+.btn-chat .chat-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 50px;
+    background: #dc4545;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+}
+.modal-title {
+    color: blue;
+}
+
+.modal-close {
+    color: red;
+}

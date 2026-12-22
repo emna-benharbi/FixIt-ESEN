@@ -49,8 +49,21 @@
                                 <td><fx:dateHeure valeur="${t.dateCreation}"/></td>
                                 <td>
                                     <c:if test="${modifiables.contains(t.id)}">
-                                        <a class="btn btn-outline btn-small" href="<c:url value='/demandeur/tickets/modifier'><c:param name='id' value='${t.id}'/></c:url>">Modifier</a>
+                                        <a class="btn btn-outline btn-small" href="<c:url value='/demandeur/tickets/modifier'><c:param name='id' value='${t.id}'/></c:url>">
+                                        Modifier</a>
                                     </c:if>
+                                    <a href="<c:url value='/commentaires'>
+                                                <c:param name='ticketId' value='${t.id}'/>
+                                             </c:url>"
+                                       class="btn-chat">
+                                        💬 Chat
+
+                                        <c:if test="${nonLusParTicket[t.id] gt 0}">
+                                            <span class="chat-count">
+                                                <c:out value="${nonLusParTicket[t.id]}"/>
+                                            </span>
+                                        </c:if>
+                                    </a>
                                 </td>
                             </tr>
                         </c:forEach>

@@ -11,7 +11,10 @@ import tn.esen.fixit.model.Ticket;
 import tn.esen.fixit.service.DemandeurTicketService;
 import tn.esen.fixit.service.ValidationException;
 import tn.esen.fixit.util.Validator;
-
+import java.util.HashMap;
+import tn.esen.fixit.model.Utilisateur;
+import tn.esen.fixit.service.CommentaireService;
+import tn.esen.fixit.service.UtilisateurService;
 @WebServlet(urlPatterns = {
         "/demandeur/tickets",
         "/demandeur/tickets/nouveau",
@@ -21,18 +24,41 @@ import tn.esen.fixit.util.Validator;
 public class TicketServlet extends BaseServlet {
 
     private final DemandeurTicketService ticketService = new DemandeurTicketService();
+    private final CommentaireService commentaireService =
+            new CommentaireService();
 
+    private final UtilisateurService utilisateurService =
+            new UtilisateurService();
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Long userId = userId(req);
         switch (req.getServletPath()) {
             case "/demandeur/tickets" -> {
                 List<Ticket> tous = ticketService.listerParDemandeur(userId);
+
                 String statut = req.getParameter("statut");
                 List<Ticket> tickets = ticketService.filtrer(tous, statut);
+
                 req.setAttribute("tickets", tickets);
                 req.setAttribute("modifiables", ticketService.idsModifiables(tickets));
                 req.setAttribute("statutFiltre", statut);
+
+                // Calculer les commentaires non lus pour chaque ticket.
+                Utilisateur utilisateur = utilisateurService.getById(userId);
+
+                Map<Long, Long> nonLusParTicket = new HashMap<>();
+
+                for (Ticket ticket : tickets) {
+                    long nombre = commentaireService.compterNonLus(
+                            ticket.getId(),
+                            utilisateur
+                    );
+
+                    nonLusParTicket.put(ticket.getId(), nombre);
+                }
+
+                req.setAttribute("nonLusParTicket", nonLusParTicket);
+
                 render(req, resp, "demandeur/mes-tickets.jsp");
             }
             case "/demandeur/tickets/nouveau" -> {

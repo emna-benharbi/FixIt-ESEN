@@ -61,7 +61,7 @@ public class TicketDao {
     public List<Ticket> findForTechnicien(Long technicienId) {
         try (EntityManager em = JpaUtil.em()) {
             return em.createQuery(
-                            BASE + "WHERE e.type = (SELECT u.specialite FROM Utilisateur u WHERE u.id = :tid)" + ORDER,
+                            BASE + "WHERE t.technicien.id = :tid" + ORDER,
                             Ticket.class)
                     .setParameter("tid", technicienId)
                     .getResultList();

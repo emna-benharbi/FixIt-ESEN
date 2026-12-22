@@ -57,6 +57,49 @@ public class CommentaireDao {
         }
     }
 
+    /**
+     * Compter les commentaires non lus d'un ticket
+     * pour un utilisateur selon son rôle.
+     */
+    public long countUnreadByTicket(Long ticketId, Long userId, String lettre) {
+        try (EntityManager em = JpaUtil.em()) {
+            return em.createQuery(
+                            "SELECT COUNT(c) FROM Commentaire c " +
+                                    "WHERE c.ticket.id = :tid " +
+                                    "AND c.auteur.id <> :uid " +
+                                    "AND LOCATE(:lettre, COALESCE(c.lectures, '')) = 0",
+                            Long.class)
+                    .setParameter("tid", ticketId)
+                    .setParameter("uid", userId)
+                    .setParameter("lettre", lettre)
+                    .getSingleResult();
+        }
+    }
+    /**
+     * Marquer comme lus les commentaires d'un ticket
+     * pour un rôle donné.
+     */
+    public void markAsRead(Long ticketId, Long userId, String lettre) {
+        JpaUtil.tx(em -> {
+            List<Commentaire> commentaires = em.createQuery(
+                            "SELECT c FROM Commentaire c " +
+                                    "WHERE c.ticket.id = :tid " +
+                                    "AND c.auteur.id <> :uid",
+                            Commentaire.class)
+                    .setParameter("tid", ticketId)
+                    .setParameter("uid", userId)
+                    .getResultList();
 
+            for (Commentaire c : commentaires) {
+                String lectures = c.getLectures() == null ? "" : c.getLectures();
+
+                if (!lectures.contains(lettre)) {
+                    c.setLectures(lectures + lettre);
+                }
+            }
+
+            return null;
+        });
+    }
 
 }

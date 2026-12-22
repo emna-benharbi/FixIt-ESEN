@@ -20,14 +20,23 @@ import tn.esen.fixit.model.StatutTicket;
 import tn.esen.fixit.model.Priorite;
 import tn.esen.fixit.service.TicketService;
 
+import java.util.Map;
+import java.util.HashMap;
+
+import tn.esen.fixit.model.Utilisateur;
+import tn.esen.fixit.service.CommentaireService;
+import tn.esen.fixit.service.UtilisateurService;
 @WebServlet("/admin/tickets")
 public class TicketAdminServlet extends HttpServlet {
 
     private TicketService ticketService;
-
+    private CommentaireService commentaireService;
+    private UtilisateurService utilisateurService;
     @Override
     public void init() throws ServletException {
         ticketService = new TicketService();
+        commentaireService = new CommentaireService();
+        utilisateurService = new UtilisateurService();
     }
 
     @Override
@@ -38,7 +47,30 @@ public class TicketAdminServlet extends HttpServlet {
         try {
             // 1. Récupérer tous les tickets
             List<Ticket> tickets = ticketService.getAll();
+            // Calculer les commentaires non lus pour l'administrateur
+            HttpSession session = request.getSession();
 
+            Long userId = (Long) session.getAttribute("userId");
+
+            if (userId == null) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            Utilisateur utilisateur = utilisateurService.getById(userId);
+
+            Map<Long, Long> nonLusParTicket = new HashMap<>();
+
+            for (Ticket ticket : tickets) {
+                long nombre = commentaireService.compterNonLus(
+                        ticket.getId(),
+                        utilisateur
+                );
+
+                nonLusParTicket.put(ticket.getId(), nombre);
+            }
+
+            request.setAttribute("nonLusParTicket", nonLusParTicket);
             // 2. Formater les dates de création
             DateTimeFormatter formatter =
                     DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -53,7 +85,6 @@ public class TicketAdminServlet extends HttpServlet {
             }
 
             request.setAttribute("tickets", tickets);
-
             // 3. Récupérer les techniciens actifs
             request.setAttribute(
                     "techniciens",
@@ -93,8 +124,6 @@ public class TicketAdminServlet extends HttpServlet {
             );
 
             // 6. Récupérer les messages temporaires
-            HttpSession session = request.getSession();
-
             request.setAttribute(
                     "succes",
                     session.getAttribute("succesTickets")
