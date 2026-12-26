@@ -27,7 +27,18 @@
                 </select>
                 <c:if test="${not empty errors.equipement}"><p class="field-error"><c:out value="${errors.equipement}"/></p></c:if>
             </div>
-
+            <div class="field">
+                <label for="dateLimite">Date et heure limites</label>
+                <input id="dateLimite" name="dateLimite"
+                       type="datetime-local" required
+                       aria-invalid="${not empty errors.dateLimite}"
+                       value="<c:out value='${vDateLimite}'/>">
+                <c:if test="${not empty errors.dateLimite}">
+                    <p class="field-error">
+                        <c:out value="${errors.dateLimite}"/>
+                    </p>
+                </c:if>
+            </div>
             <div class="field">
                 <label for="urgence">Niveau d'urgence</label>
                 <select id="urgence" name="urgence" required aria-invalid="${not empty errors.urgence}">

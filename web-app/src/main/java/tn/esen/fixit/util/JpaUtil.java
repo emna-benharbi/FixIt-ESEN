@@ -11,7 +11,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.function.Function;
-
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
 /**
  * Fabrique unique d'EntityManager.
  * Les identifiants sont lus depuis db.properties.
@@ -131,13 +134,23 @@ public final class JpaUtil {
         }
     }
 
-    /**
-     * Ferme la fabrique JPA à l'arrêt de l'application.
-     */
     public static void close() {
-
         if (EMF.isOpen()) {
             EMF.close();
+        }
+
+        Enumeration<Driver> drivers = DriverManager.getDrivers();
+        while (drivers.hasMoreElements()) {
+            Driver driver = drivers.nextElement();
+
+            if (driver.getClass().getName().equals("org.postgresql.Driver")
+                    && driver.getClass().getClassLoader() == JpaUtil.class.getClassLoader()) {
+                try {
+                    DriverManager.deregisterDriver(driver);
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 }

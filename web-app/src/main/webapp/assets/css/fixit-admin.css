@@ -126,7 +126,128 @@ body {
     font-weight: 500;
     transition: background-color 0.2s ease;
 }
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
 
+.notification-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #f0f2f5;
+    color: var(--primary);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.notification-button:hover {
+    background-color: #e2e5e9;
+}
+
+.notification-bell {
+    font-size: 23px;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background-color: #e41e3f;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Conteneur des notifications */
+.notification-container {
+    position: relative;
+}
+
+/* Menu déroulant */
+.notification-dropdown {
+    display: none;
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 360px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+/* En-tête */
+.notification-header {
+    padding: 15px;
+    font-weight: bold;
+    color: #0B2D4F;
+    border-bottom: 1px solid #eeeeee;
+}
+
+/* Notification */
+.notification-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.notification-item-icon {
+    font-size: 20px;
+}
+
+.notification-content p {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #292929;
+}
+
+.notification-content small {
+    color: #777777;
+    font-size: 12px;
+}
+
+/* Aucune notification */
+.notification-empty {
+    padding: 20px;
+    text-align: center;
+    color: #777777;
+    font-size: 14px;
+}
+
+/* Historique */
+.notification-history {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    color: #0B2D4F;
+    font-weight: 600;
+    text-decoration: none;
+    border-top: 1px solid #eeeeee;
+}
+
+.notification-history:hover {
+    background: #f5f7fa;
+}
 .nav-link:hover {
     background-color: var(--primary-light);
 }
@@ -136,7 +257,28 @@ body {
     color: var(--primary);
     font-weight: 700;
 }
+.main-header .notification-container {
+    position: relative;
+}
 
+.main-header .notification-dropdown {
+    display: none;
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 360px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+}
+
+.main-header .notification-dropdown.show {
+    display: block;
+}
 /* 6. Contenu principal */
 .page-content {
     padding: 25px;
@@ -1644,7 +1786,11 @@ body.dashboard-page {
 
 /* En-tête */
 .dashboard-header {
-    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    gap: 20px;
 }
 
 .dashboard-header h1 {
@@ -1660,6 +1806,23 @@ body.dashboard-page {
     margin: 0;
 }
 
+
+.dashboard-header > div:first-child {
+    text-align: left;
+}
+
+.dashboard-header .dashboard-notification {
+    position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.dashboard-header .notification-dropdown {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    z-index: 1000;
+}
 /* Cartes KPI */
 .dashboard-kpis {
     display: grid;
@@ -1803,4 +1966,41 @@ body.dashboard-page {
 
 .modal-close {
     color: red;
+}.header-actions .notification-container {
+     position: relative;
+ }
+
+.header-actions .notification-container .notification-dropdown.show {
+    display: block;
+}
+/* Filtre des notifications */
+.filtre-notifications {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.filtre-notifications label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0B2D4F;
+}
+
+.filtre-notifications select {
+    min-width: 160px;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #0B2D4F;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.filtre-notifications select:focus {
+    outline: 2px solid #F5C400;
+    outline-offset: 2px;
+    border-color: #0B2D4F;
 }

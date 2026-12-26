@@ -33,9 +33,18 @@
                 <div class="table-wrap">
                     <table>
                         <thead>
-                        <tr><th scope="col">N°</th><th scope="col">Titre</th><th scope="col">Équipement</th>
-                            <th scope="col">Lieu</th><th scope="col">Priorité</th><th scope="col">Statut</th>
-                            <th scope="col">Créé le</th><th scope="col">Actions</th></tr>
+                            <tr>
+                                <th scope="col">N°</th>
+                                <th scope="col">Titre</th>
+                                <th scope="col">Équipement</th>
+                                <th scope="col">Lieu</th>
+                                <th scope="col">Priorité</th>
+                                <th scope="col">Statut</th>
+                                <th scope="col">Créé le</th>
+                                <th scope="col">Date limite</th>
+                                <th scope="col">Actions</th>
+                                <th scope="col">Chat</th>
+                            </tr>
                         </thead>
                         <tbody>
                         <c:forEach var="t" items="${tickets}">
@@ -48,10 +57,20 @@
                                 <td><fx:badgeStatut valeur="${t.statut}"/></td>
                                 <td><fx:dateHeure valeur="${t.dateCreation}"/></td>
                                 <td>
+                                    <c:choose>
+                                        <c:when test="${not empty t.dateLimite}">
+                                            <fx:dateHeure valeur="${t.dateLimite}"/>
+                                        </c:when>
+                                        <c:otherwise>Non définie</c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
                                     <c:if test="${modifiables.contains(t.id)}">
                                         <a class="btn btn-outline btn-small" href="<c:url value='/demandeur/tickets/modifier'><c:param name='id' value='${t.id}'/></c:url>">
                                         Modifier</a>
                                     </c:if>
+                                </td>
+                                <td>
                                     <a href="<c:url value='/commentaires'>
                                                 <c:param name='ticketId' value='${t.id}'/>
                                              </c:url>"

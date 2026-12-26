@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-
+import tn.esen.fixit.service.NotificationService;
 public class AuthFilter implements Filter {
 
     @Override
@@ -43,6 +43,14 @@ public class AuthFilter implements Filter {
         if (path.startsWith("/technicien/") && !"TECHNICIEN".equals(role)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
+        }
+        if (path.startsWith("/admin/")) {
+            NotificationService notificationService = new NotificationService();
+
+            req.setAttribute(
+                    "notifications",
+                    notificationService.trouverNotificationsActives()
+            );
         }
         chain.doFilter(request, response);
     }

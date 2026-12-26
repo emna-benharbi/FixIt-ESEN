@@ -30,6 +30,17 @@
                 <dd><c:out value="${ticket.equipement.salle.numero}"/>, <c:out value="${ticket.equipement.salle.batiment.nom}"/></dd>
                 <dt>Signalé le</dt>
                 <dd><fx:dateHeure valeur="${ticket.dateCreation}"/></dd>
+
+                <dt>Date limite</dt>
+                <dd>
+                    <c:choose>
+                        <c:when test="${not empty ticket.dateLimite}">
+                            <fx:dateHeure valeur="${ticket.dateLimite}"/>
+                        </c:when>
+                        <c:otherwise>Non définie</c:otherwise>
+                    </c:choose>
+                </dd>
+
                 <dt>Résolu le</dt>
                 <dd><fx:dateHeure valeur="${ticket.dateResolution}"/></dd>
                 <dt>Technicien</dt>

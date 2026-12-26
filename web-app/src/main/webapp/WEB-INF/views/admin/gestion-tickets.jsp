@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-
+<%@ taglib prefix="fx" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -228,7 +228,19 @@
                                         </c:choose>
                                     </strong>
                                 </div>
-
+                                <div>
+                                    <span>Date limite</span>
+                                    <strong>
+                                        <c:choose>
+                                            <c:when test="${not empty ticket.dateLimite}">
+                                                <fx:dateHeure valeur="${ticket.dateLimite}"/>
+                                            </c:when>
+                                            <c:otherwise>
+                                                Non définie
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </strong>
+                                </div>
                             </div>
 
                             <div class="ticket-card-footer">

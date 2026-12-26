@@ -116,18 +116,40 @@ public class TicketServlet extends BaseServlet {
         render(req, resp, "demandeur/details-ticket.jsp");
     }
 
-    private void afficherFormulaireModification(HttpServletRequest req, HttpServletResponse resp, Ticket t)
+    private void afficherFormulaireModification(
+            HttpServletRequest req, HttpServletResponse resp, Ticket t)
             throws ServletException, IOException {
+
         req.setAttribute("ticket", t);
-        req.setAttribute("urgenceActuelle", ticketService.urgenceDepuis(t.getPriorite()));
-        req.setAttribute("equipements", ticketService.listerEquipements());
+        req.setAttribute("urgenceActuelle",
+                ticketService.urgenceDepuis(t.getPriorite()));
+        req.setAttribute("equipements",
+                ticketService.listerEquipements());
+
+        String dateLimiteSaisie = req.getParameter("dateLimite");
+
+        if (dateLimiteSaisie == null) {
+            dateLimiteSaisie = t.getDateLimite() == null
+                    ? ""
+                    : t.getDateLimite().format(
+                    java.time.format.DateTimeFormatter
+                            .ofPattern("yyyy-MM-dd'T'HH:mm"));
+        }
+
+        req.setAttribute("dateLimiteSaisie", dateLimiteSaisie);
         render(req, resp, "demandeur/modifier-ticket.jsp");
     }
 
     private void creer(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
-            Ticket t = ticketService.creer(userId(req), req.getParameter("equipement"),
-                    req.getParameter("urgence"), req.getParameter("titre"), req.getParameter("description"));
+            Ticket t = ticketService.creer(
+                    userId(req),
+                    req.getParameter("equipement"),
+                    req.getParameter("urgence"),
+                    req.getParameter("titre"),
+                    req.getParameter("description"),
+                    req.getParameter("dateLimite")
+            );
             flash(req, "Votre signalement n° " + t.getId() + " a bien été enregistré.");
             redirect(req, resp, "/demandeur/tickets");
         } catch (ValidationException e) {
@@ -146,8 +168,15 @@ public class TicketServlet extends BaseServlet {
             return;
         }
         try {
-            ticketService.modifier(ticketId, userId, req.getParameter("equipement"),
-                    req.getParameter("urgence"), req.getParameter("titre"), req.getParameter("description"));
+            ticketService.modifier(
+                    ticketId,
+                    userId,
+                    req.getParameter("equipement"),
+                    req.getParameter("urgence"),
+                    req.getParameter("titre"),
+                    req.getParameter("description"),
+                    req.getParameter("dateLimite")
+            );
             flash(req, "Le ticket n° " + ticketId + " a été modifié.");
             redirect(req, resp, "/demandeur/tickets/details?id=" + ticketId);
         } catch (ValidationException e) {

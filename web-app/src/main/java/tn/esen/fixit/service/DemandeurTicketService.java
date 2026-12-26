@@ -20,7 +20,7 @@ import tn.esen.fixit.model.Ticket;
 import tn.esen.fixit.model.TypeEquipement;
 import tn.esen.fixit.model.Utilisateur;
 import tn.esen.fixit.util.Validator;
-
+import java.time.format.DateTimeParseException;
 /** Règles de gestion de l'espace demandeur. */
 public class DemandeurTicketService {
 
@@ -105,12 +105,13 @@ public class DemandeurTicketService {
     // ---------- création, modification, commentaires ----------
 
     public Ticket creer(Long demandeurId, String equipementId, String urgence,
-                        String titre, String description) throws ValidationException {
+                        String titre, String description, String dateLimite) throws ValidationException {
         Map<String, String> errors = new LinkedHashMap<>();
         titre = Validator.clean(titre);
         description = Validator.clean(description);
 
         Equipement equipement = verifierSaisie(errors, equipementId, urgence, titre, description);
+        LocalDateTime limite = verifierDateLimite(dateLimite, errors);
         if (!errors.isEmpty()) throw new ValidationException(errors);
 
         Utilisateur demandeur = utilisateurDao.find(demandeurId);
@@ -126,12 +127,13 @@ public class DemandeurTicketService {
         t.setDateCreation(LocalDateTime.now());
         t.setDemandeur(demandeur);
         t.setEquipement(equipement);
+        t.setDateLimite(limite);
         // ticket + notifications des techniciens (actifs, bonne spécialité) : une seule transaction
         return ticketDao.createAvecNotifications(t, equipement.getType());
     }
 
     public void modifier(Long ticketId, Long demandeurId, String equipementId, String urgence,
-                         String titre, String description) throws ValidationException {
+                         String titre, String description, String dateLimite) throws ValidationException {
         Ticket t = detailsPourDemandeur(ticketId, demandeurId);
         if (t == null) {
             throw new ValidationException(Map.of("general", "Ticket introuvable."));
@@ -144,6 +146,7 @@ public class DemandeurTicketService {
         titre = Validator.clean(titre);
         description = Validator.clean(description);
         Equipement equipement = verifierSaisie(errors, equipementId, urgence, titre, description);
+        LocalDateTime limite = verifierDateLimite(dateLimite, errors);
         if (!errors.isEmpty()) throw new ValidationException(errors);
 
         TypeEquipement ancienType = t.getEquipement().getType();
@@ -151,6 +154,7 @@ public class DemandeurTicketService {
         t.setDescription(description);
         t.setPriorite(prioriteDepuis(urgence));
         t.setEquipement(equipement);
+        t.setDateLimite(limite);
         boolean typeChange = ancienType != equipement.getType();
         ticketDao.updateAvecNotifications(t, equipement.getType(), typeChange);
     }
@@ -193,5 +197,30 @@ public class DemandeurTicketService {
             case "NORMALE" -> Priorite.MOYENNE;
             default -> Priorite.BASSE;
         };
+    }
+    private LocalDateTime verifierDateLimite(
+            String dateLimite, Map<String, String> errors) {
+
+        if (dateLimite == null || dateLimite.isBlank()) {
+            errors.put("dateLimite",
+                    "La date et l'heure limites sont obligatoires.");
+            return null;
+        }
+
+        try {
+            LocalDateTime date = LocalDateTime.parse(dateLimite);
+
+            if (date.isBefore(LocalDateTime.now())) {
+                errors.put("dateLimite",
+                        "La date et l'heure limites ne peuvent pas être passées.");
+                return null;
+            }
+
+            return date;
+        } catch (DateTimeParseException e) {
+            errors.put("dateLimite",
+                    "La date ou l'heure est invalide.");
+            return null;
+        }
     }
 }

@@ -14,6 +14,7 @@
         <class>tn.esen.fixit.model.Intervention</class>
         <class>tn.esen.fixit.model.Commentaire</class>
         <class>tn.esen.fixit.model.InvitationAdmin</class>
+        <class>tn.esen.fixit.model.Notification</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

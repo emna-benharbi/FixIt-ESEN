@@ -8,7 +8,7 @@
 <c:set var="vUrgence" value="${not empty errors ? param.urgence : urgenceActuelle}"/>
 <c:set var="vTitre" value="${not empty errors ? param.titre : ticket.titre}"/>
 <c:set var="vDescription" value="${not empty errors ? param.description : ticket.description}"/>
-
+<c:set var="vDateLimite" value="${not empty errors ? param.dateLimite : dateLimiteSaisie}"/>
 <div class="container page page-narrow">
     <p class="back"><a href="<c:url value='/demandeur/tickets/details'><c:param name='id' value='${ticket.id}'/></c:url>">Retour au ticket</a></p>
     <h1>Modifier le ticket n° <c:out value="${ticket.id}"/></h1>
@@ -48,6 +48,18 @@
                 <c:if test="${not empty errors.urgence}"><p class="field-error"><c:out value="${errors.urgence}"/></p></c:if>
             </div>
 
+            <div class="field">
+                <label for="dateLimite">Date et heure limites</label>
+                <input id="dateLimite" name="dateLimite"
+                       type="datetime-local" required
+                       aria-invalid="${not empty errors.dateLimite}"
+                       value="<c:out value='${vDateLimite}'/>">
+                <c:if test="${not empty errors.dateLimite}">
+                    <p class="field-error">
+                        <c:out value="${errors.dateLimite}"/>
+                    </p>
+                </c:if>
+            </div>
             <div class="field">
                 <label for="titre">Titre</label>
                 <input id="titre" name="titre" type="text" maxlength="120" required

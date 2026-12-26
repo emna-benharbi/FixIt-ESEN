@@ -31,12 +31,63 @@
                        <span><c:out value="${sessionScope.userNom}"/></span>
                    </h1>
                </c:if>
+
                 <h2>Tableau de bord</h2>
                 <p>Vue générale de la maintenance au sein de l'ESEN.</p>
             </div>
-        </div>
+            <div class="dashboard-notification">
+                <button type="button"
+                        class="notification-button notification-toggle"
+                        aria-label="Afficher les notifications">
 
+                    <span class="notification-bell">🔔</span>
 
+                    <c:if test="${not empty notifications}">
+                        <span class="notification-badge">
+                            <c:out value="${notifications.size()}"/>
+                        </span>
+                    </c:if>
+                </button>
+
+                <div class="notification-dropdown">
+
+                    <div class="notification-header">
+                        Notifications
+                    </div>
+
+                    <c:choose>
+                        <c:when test="${empty notifications}">
+                            <p class="notification-empty">
+                                Aucune notification active
+                            </p>
+                        </c:when>
+
+                        <c:otherwise>
+                            <c:forEach var="notification" items="${notifications}">
+                                <div class="notification-item">
+                                    <span class="notification-item-icon">🔔</span>
+
+                                    <div class="notification-content">
+                                        <p><c:out value="${notification.message}"/></p>
+
+                                        <small class="notification-time"
+                                               data-date="${notification.dateNotification}">
+                                            Maintenant
+                                        </small>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:otherwise>
+                    </c:choose>
+
+                    <a href="<c:url value='/admin/notifications'/>"
+                       class="notification-history">
+                        Consulter l'historique des notifications
+                    </a>
+
+                </div>
+            </div>
+     </div>
         <!-- ==============================
              INDICATEURS PRINCIPAUX
         =============================== -->
@@ -165,5 +216,7 @@
 
     </main>
 <script src="<c:url value='/assets/js/dashboard.js'/>"></script>
+<script src="<c:url value='/assets/js/notifications.js'/>" defer></script>
+
 </body>
 </html>

@@ -2,6 +2,8 @@ package tn.esen.fixit.dao;
 
 import jakarta.persistence.EntityManager;
 import java.util.List;
+
+import jakarta.persistence.LockModeType;
 import tn.esen.fixit.model.*;
 import tn.esen.fixit.util.JpaUtil;
 
@@ -166,5 +168,83 @@ public class TicketDao {
                     .executeUpdate();
         }
     }
+
+    public void affecterTechnicienAvecNotifications(
+            Long ticketId,
+            Long technicienId) {
+
+        JpaUtil.tx(em -> {
+
+            // 1. Récupérer le ticket dans la transaction
+            Ticket ticket = em.find(
+                    Ticket.class,
+                    ticketId,
+                    LockModeType.PESSIMISTIC_WRITE
+            );
+
+            if (ticket == null) {
+                throw new IllegalArgumentException("Ticket introuvable.");
+            }
+
+            // 2. Vérifier que le ticket est encore ouvert
+            if (ticket.getStatut() != StatutTicket.OUVERT) {
+                throw new IllegalStateException(
+                        "Ce ticket n'est plus ouvert."
+                );
+            }
+
+            // 3. Récupérer et vérifier le technicien
+            Utilisateur utilisateur =
+                    em.find(Utilisateur.class, technicienId);
+
+            if (!(utilisateur instanceof Technicien technicien)) {
+                throw new IllegalArgumentException(
+                        "Technicien introuvable."
+                );
+            }
+
+            if (technicien.getEtat() != EtatUtilisateur.ACTIF) {
+                throw new IllegalStateException(
+                        "Ce technicien n'est plus actif."
+                );
+            }
+
+            // 4. Vérifier la spécialité
+            if (!ticket.getEquipement().getType()
+                    .equals(technicien.getSpecialite())) {
+                throw new IllegalStateException(
+                        "La spécialité du technicien ne correspond pas au ticket."
+                );
+            }
+
+            // 5. Affecter le technicien au ticket
+            ticket.setTechnicien(technicien);
+
+            // 6. Annuler les notifications techniciens en attente
+            em.createNativeQuery(
+                            "UPDATE notification_technicien " +
+                                    "SET statut = 'ANNULEE', " +
+                                    "date_traitement = CURRENT_TIMESTAMP " +
+                                    "WHERE ticket_id = :tid " +
+                                    "AND statut = 'EN_ATTENTE'"
+                    )
+                    .setParameter("tid", ticketId)
+                    .executeUpdate();
+
+            // 7. Traiter la notification admin si elle est active
+            em.createNativeQuery(
+                            "UPDATE notification " +
+                                    "SET statut = 'TRAITEE', " +
+                                    "date_traitement = CURRENT_TIMESTAMP " +
+                                    "WHERE ticket_id = :tid " +
+                                    "AND statut = 'ACTIVE'"
+                    )
+                    .setParameter("tid", ticketId)
+                    .executeUpdate();
+
+            return null;
+        });
+    }
+
 
 }

@@ -1,7 +1,5 @@
+<%@ include file="/WEB-INF/jspf/taglibs.jspf" %>
 
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ include file="/WEB-INF/jspf/header.jspf" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +11,7 @@
 </head>
 
 <body class="chat-page">
-
+<%@ include file="/WEB-INF/jspf/header.jspf" %>
 <div class="chat-container">
 
     <header class="chat-header">
@@ -39,7 +37,7 @@
 
                 <c:forEach var="commentaire" items="${commentaires}">
 
-                    <div class="message-row">
+                    <div class="message-row ${not empty sessionScope.userId and commentaire.auteur.id eq sessionScope.userId ? 'message-own' : ''}">
 
                         <div class="message-author">
 
@@ -82,7 +80,7 @@
                             </div>
 
                             <div class="message-date">
-                                <c:out value="${commentaire.dateCreation}"/>
+                                <fx:dateHeure valeur="${commentaire.dateCreation}"/>
                             </div>
 
                         </div>
@@ -126,6 +124,6 @@
     </form>
 
 </div>
-
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>
 </body>
 </html>

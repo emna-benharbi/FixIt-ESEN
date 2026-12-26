@@ -133,9 +133,11 @@ public class TicketService {
             );
         }
 
-        // Affecter et enregistrer
-        ticket.setTechnicien(technicien);
-        ticketDao.update(ticket);
+        // Affecter le technicien et mettre à jour les notifications
+        ticketDao.affecterTechnicienAvecNotifications(
+                ticketId,
+                technicienId
+        );
     }
 
     // Clôturer un ticket déjà résolu

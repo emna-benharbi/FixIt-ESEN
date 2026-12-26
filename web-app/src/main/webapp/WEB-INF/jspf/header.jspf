@@ -18,8 +18,11 @@
                     <a href="<c:url value='/demandeur/dashboard'/>"<c:if test="${active == 'dashboard'}"> class="on" aria-current="page"</c:if>>Tableau de bord</a>
                     <a href="<c:url value='/demandeur/tickets/nouveau'/>"<c:if test="${active == 'nouveau'}"> class="on" aria-current="page"</c:if>>Signaler une panne</a>
                     <a href="<c:url value='/demandeur/tickets'/>"<c:if test="${active == 'tickets'}"> class="on" aria-current="page"</c:if>>Mes tickets</a>
+                    <a href="<c:url value='/profil'/>"<c:if test="${active == 'profil'}"> class="on" aria-current="page"</c:if>>Mon profil</a>
                 </c:if>
-                <a href="<c:url value='/profil'/>"<c:if test="${active == 'profil'}"> class="on" aria-current="page"</c:if>>Mon profil</a>
+                <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                    <a href="<c:url value='/admin/tickets'/>"<c:if test="${active == 'tickets'}"> class="on" aria-current="page"</c:if>>Tickets</a>
+                </c:if>
             </nav>
             <div class="topuser">
                 <span class="topuser-nom"><c:out value="${sessionScope.userNom}"/></span>
